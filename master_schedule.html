@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Schedule – Burak Yaman</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #1b2d45;
+  --navy2:  #243b58;
+  --stone:  #e2ddd4;
+  --stone2: #c8c2b5;
+  --ivory:  #f6f2eb;
+  --paper:  #faf8f4;
+  --ink:    #18160f;
+  --sans:   'DM Sans', sans-serif;
+
+  --c-gate: #1b2d45;
+  --c-qual: #2e6644;
+  --c-kost: #7a5210;
+  --c-prod: #8b2020;
+  --c-hw:   #6b4226;
+  --c-sw:   #1e3f6e;
+  --c-test: #2a5a72;
+  --c-cert: #4a2a6e;
+  --c-dr:   #1b4060;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* ── TOOLTIP ── */
+.tt {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-left: 3px solid var(--navy);
+  padding: 10px 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  max-width: 300px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--ink);
+  pointer-events: none;
+}
+.tt.show { display: block; }
+.tt-title { font-size: 11px; font-weight: 500; margin-bottom: 5px; color: var(--navy); }
+.tt-body  { color: #4a4540; }
+.tt-items { list-style: none; margin-top: 5px; display: flex; flex-direction: column; gap: 2px; }
+.tt-items li { display: flex; gap: 4px; }
+.tt-items li::before { content: '—'; color: var(--stone2); flex-shrink: 0; }
+
+/* ── LEGEND ── */
+.legend {
+  background: var(--navy);
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.legend-title { font-size: 10px; color: rgba(255,255,255,.4); letter-spacing: .14em; text-transform: uppercase; }
+.li { display: flex; align-items: center; gap: 5px; font-size: 10px; color: rgba(255,255,255,.75); }
+.li-sym { font-size: 13px; line-height: 1; }
+
+/* ── TABLE WRAPPER ── */
+.wrap { overflow-x: auto; }
+
+table.sched {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* ── FIXED LEFT COLUMN ── */
+.sched td.lc, .sched th.lc {
+  width: 230px;
+  min-width: 230px;
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  border-right: 2px solid var(--stone2);
+}
+
+/* Week columns: 17px each */
+.sched td.wc, .sched th.wc {
+  width: 17px;
+  min-width: 17px;
+  text-align: center;
+}
+
+/* ── HEADER ROWS ── */
+.row-title td {
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  padding: 8px 12px;
+  height: 30px;
+}
+.row-title td.lc { background: var(--navy); }
+
+.row-months th {
+  background: var(--navy2);
+  color: rgba(255,255,255,.8);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-align: center;
+  height: 20px;
+  border-right: 1px solid rgba(255,255,255,.12);
+  vertical-align: middle;
+}
+.row-months th.lc {
+  background: var(--navy);
+  color: rgba(255,255,255,.3);
+  text-align: left;
+  padding: 0 8px;
+  font-size: 9px;
+}
+
+.row-weeks th {
+  background: #18253a;
+  color: rgba(255,255,255,.3);
+  font-size: 7px;
+  text-align: center;
+  height: 14px;
+  border-right: 1px solid rgba(255,255,255,.06);
+  vertical-align: middle;
+}
+.row-weeks th.lc {
+  background: var(--navy2);
+  color: rgba(255,255,255,.3);
+  font-size: 9px;
+  text-align: right;
+  padding: 0 8px;
+}
+
+/* ── SECTION HEADER ── */
+.row-sec td {
+  height: 22px;
+  vertical-align: middle;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 0 8px;
+}
+.row-sec td.wc {
+  padding: 0;
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+.row-sec.s-gate td  { background: var(--c-gate); }
+.row-sec.s-dr td    { background: var(--c-dr); }
+.row-sec.s-qual td  { background: var(--c-qual); }
+.row-sec.s-kost td  { background: var(--c-kost); }
+.row-sec.s-prod td  { background: var(--c-prod); }
+.row-sec.s-hw td    { background: var(--c-hw); }
+.row-sec.s-sw td    { background: var(--c-sw); }
+.row-sec.s-test td  { background: var(--c-test); }
+.row-sec.s-cert td  { background: var(--c-cert); }
+
+/* ── TASK ROWS ── */
+.row-task {
+  height: 24px;
+}
+.row-task td.lc {
+  background: #fff;
+  border-bottom: 1px solid #ede9e0;
+  padding: 0 8px;
+  vertical-align: middle;
+  font-size: 10px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-task.s-gate-bg  td.lc { border-left: 3px solid var(--c-gate); }
+.row-task.s-dr-bg    td.lc { border-left: 3px solid var(--c-dr);   }
+.row-task.s-qual-bg  td.lc { border-left: 3px solid var(--c-qual); }
+.row-task.s-kost-bg  td.lc { border-left: 3px solid var(--c-kost); }
+.row-task.s-prod-bg  td.lc { border-left: 3px solid var(--c-prod); }
+.row-task.s-hw-bg    td.lc { border-left: 3px solid var(--c-hw);   }
+.row-task.s-sw-bg    td.lc { border-left: 3px solid var(--c-sw);   }
+.row-task.s-test-bg  td.lc { border-left: 3px solid var(--c-test); }
+.row-task.s-cert-bg  td.lc { border-left: 3px solid var(--c-cert); }
+
+.row-task td.wc {
+  border-bottom: 1px solid #ede9e0;
+  border-right:  1px solid #ede9e0;
+  vertical-align: middle;
+  padding: 0;
+  font-size: 10px;
+  position: relative;
+  overflow: visible;
+}
+/* month-end boundary */
+.row-task td.wc.me { border-right: 1px solid var(--stone2) !important; }
+
+/* ── SYMBOL in cell ── */
+.sym { display: block; text-align: center; cursor: pointer; line-height: 24px; font-size: 13px; }
+.sym:hover { transform: scale(1.3); }
+
+/* ── BAR fill ── */
+.bar { background: currentColor; height: 7px; border-radius: 2px; margin: 0 1px; opacity: .7; }
+
+/* ── alternating row bg ── */
+.row-task:nth-child(even) td.wc { background: #f5f1e8; }
+.row-task:nth-child(odd)  td.wc { background: var(--ivory); }
+.row-task.s-gate-bg td.wc  { background: #eceef7 !important; }
+.row-task.s-dr-bg   td.wc  { background: #e8eef5 !important; }
+
+/* overrides for bar filled cells — done inline */
+
+/* ── PHASE BANDS (EVT/DVT/PVT) — thin color band at top of section ── */
+.phase-band td { height: 6px; padding: 0; }
+.phase-band.p-evt td.wc { }
+.phase-band.p-dvt td.wc { }
+.phase-band.p-pvt td.wc { }
+</style>
+</head>
+<body>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="legend-title">Legende</span>
+  <span class="li"><span class="li-sym">◆</span> Haupt-Gate / Milestone</span>
+  <span class="li"><span class="li-sym" style="color:#7ecfa0">▲</span> Design Review (DR)</span>
+  <span class="li"><span class="li-sym" style="color:#f0b060">▼</span> Kosten-Gate</span>
+  <span class="li"><span class="li-sym" style="color:#e88080">★</span> Produktion / SOP</span>
+  <span class="li"><span class="li-sym" style="color:#c8a870">◇</span> Probeproduktion</span>
+  <span class="li"><span class="li-sym" style="color:#aab8d0">○</span> Aufgabe aktiv</span>
+  <span class="li" style="margin-left:8px; color:rgba(255,255,255,.4); font-size:10px;">Hover auf Symbol = Details</span>
+</div>
+
+<div class="wrap">
+<table class="sched" id="tbl"><tbody id="tb"></tbody></table>
+</div>
+
+<div class="tt" id="tt"><div class="tt-title" id="tt-title"></div><div class="tt-body" id="tt-body"></div></div>
+
+<script>
+// ── MONTHS & WEEKS ────────────────────────────────────────────────
+const MONTHS = [
+  {n:'Jan 2025', w:[1,2,3,4]},
+  {n:'Feb 2025', w:[5,6,7,8]},
+  {n:'Mär 2025', w:[9,10,11,12]},
+  {n:'Apr 2025', w:[13,14,15,16,17]},
+  {n:'Mai 2025', w:[18,19,20,21]},
+  {n:'Jun 2025', w:[22,23,24,25]},
+  {n:'Jul 2025', w:[26,27,28,29,30]},
+  {n:'Aug 2025', w:[31,32,33,34]},
+  {n:'Sep 2025', w:[35,36,37,38]},
+  {n:'Okt 2025', w:[39,40,41,42,43]},
+  {n:'Nov 2025', w:[44,45,46,47]},
+  {n:'Dez 2025', w:[48,49,50,51,52]},
+];
+const ALL_W = MONTHS.flatMap(m => m.w); // 1..52
+const wMonth = {}; MONTHS.forEach((m,i)=>m.w.forEach(w=>wMonth[w]=i));
+const mLastW = {}; MONTHS.forEach((m,i)=>mLastW[i]=Math.max(...m.w));
+
+// ── SYMBOL DEFINITIONS ────────────────────────────────────────────
+// type: gate|dr|cost|prod|trial|task
+const SYM = {
+  gate:  { ch:'◆', color:'#1b2d45' },
+  dr:    { ch:'▲', color:'#2e8050' },
+  cost:  { ch:'▼', color:'#c07820' },
+  prod:  { ch:'★', color:'#c03030' },
+  trial: { ch:'◇', color:'#a07830' },
+  task:  { ch:'○', color:'#7090b0' },
+};
+
+// ── TOOLTIP data ─────────────────────────────────────────────────
+const TIPS = {
+  // GATES
+  'G0': { title:'Gate 0 — Konzept freigegeben (KW 1)', items:['Anforderungsliste (SRS) verabschiedet','Markt- & Wettbewerbsanalyse abgeschlossen','Make/Buy-Entscheidung getroffen','Projektplan & Budget genehmigt','Go/No-Go durch Geschäftsführung'] },
+  'G1': { title:'Gate 1 — EVT Exit (KW 21)', items:['Alle EVT-Systemtests bestanden (Funktion, Perf.)','Umwelttests Temp./Vibration ohne kritische Ausfälle','Design FMEA Rev. 1 geprüft, offene RPNs dokumentiert','Fehleranalyse (CAPA) abgeschlossen','SW-Kernfunktionalität validiert','Kostenziel ±15% erreichbar'] },
+  'G2': { title:'Gate 2 — DVT Exit (KW 36)', items:['DVT Systemtest vollständig bestanden','HALT/HASS Reliability-Test ohne kritische Ausfälle','CE Zertifizierungsprozess gestartet (Notified Body)','Design FMEA final, alle kritischen RPN behoben','Lieferantenqualifikation abgeschlossen','BOM-Kostenziel ±5% erreicht','SW-Freeze durchgeführt'] },
+  'G3': { title:'Gate 3 — PVT Exit / Serienfreigabe (KW 43)', items:['PVT Pilotproduktion (50–200 Einh.) abgeschlossen','Yield ≥95% erreicht','CE-Zertifikat vorliegend','SOP-Prozesse (SOPs) freigegeben','Kapazitätsplan bestätigt','Finale BOM + Stücklisten eingefroren','Alle Sicherheits- & Compliance-Dokumente fertig'] },
+  'SOP': { title:'SOP — Serienstart (KW 52)', items:['Erste Seriencharge (MP1) produziert und freigegeben','Qualitätskontrolle in Linie etabliert','Logistik & Lieferkette aktiv','Produkt auf Markt freigegeben','Projektabschluss & Lessons Learned dokumentiert'] },
+
+  // DESIGN REVIEWS
+  'DR1': { title:'DR1 — Konzept & Anforderungen (KW 4)', items:['SRS vollständig und von allen Fachbereichen freigegeben','Systemarchitektur (HW + SW) skizziert und konsent.','FMEA-Scope definiert, Team bestimmt','Risikoliste erstellt','Make/Buy-Entscheidung PCB und Gehäuse','Kostenrahmen bestätigt','Technologiereife-Bewertung (TRL)'] },
+  'DR2': { title:'DR2 — Vordesign abgeschlossen (KW 12)', items:['Schaltplan vollständig und intern geprüft','PCB-Layout-Konzept freigegeben (Layer-Stack, Signalintegrität)','SW-Architektur und Bootloader vorhanden','Mechanisches Vordesign fertig, FEM-Ergebnisse vorliegend','D-FMEA Rev. 0 erstellt','BOM-Entwurf mit Lieferantenvorschlägen','Toleranzanalyse Gehäuse abgeschlossen','EMV-Designregeln eingehalten (Pre-Check)'] },
+  'DR3': { title:'DR3 — DVT-Design freeze (KW 28)', items:['Alle EVT-Befunde behoben, Nachweise dokumentiert','PCB-Layout DVT-Version eingefroren','SW-Integration abgeschlossen, Code-Review bestanden','D-FMEA Rev. 2 final (alle kritischen Punkte grün)','DVT-Testplan freigegeben','Umwelttestberichte (Temp, Vibration, IP) vorliegend','Normkonformität dokumentiert (CE-Vorbereitung)','Produktionskosten gegen Ziel geprüft'] },
+  'DRF': { title:'DRF — Final Design Review / Serienreife (KW 42)', items:['CE-Zertifikat vorhanden oder in finaler Prüfung','Alle PVT-Tests bestanden','Design vollständig eingefroren (kein Engineering Change mehr)','Fertigungsdokumentation vollständig (Zeichnungen, SOPs, Prüfpläne)','PPAP / Erstmusterprüfbericht (EMV) freigegeben','Produktions-FMEA (P-FMEA) abgeschlossen','Qualitätskontrollplan für Serienproduktion freigegeben','Lessons Learned aus EVT/DVT/PVT dokumentiert'] },
+
+  // COST
+  'C1': { title:'Kostenziel definiert (KW 4)', items:['Ziel-Stückkosten festgelegt','BOM-Budget je Baugruppe aufgeteilt','Make/Buy-Entscheidung dokumentiert'] },
+  'C2': { title:'EVT Kostenbewertung (KW 22)', items:['Tatsächliche EVT-BOM-Kosten ermittelt','Delta zum Ziel analysiert','Optimierungsmaßnahmen eingeleitet (Altkomponenten, Menge)'] },
+  'C3': { title:'DVT Wertanalyse (KW 29)', items:['Value Engineering abgeschlossen','Lieferantenpreise verhandelt (Serienmengen)','Kostenziel ±5% bestätigt oder neue Maßnahmen'] },
+  'CF': { title:'BOM Final Freeze (KW 42)', items:['Stückliste (BOM) vollständig eingefroren','Einkaufspreise für Serienanlauf fixiert','Kalkulierter Margennachweis geprüft'] },
+
+  // PROD
+  'T_EVT': { title:'EVT Probeproduktion — 5–10 Einheiten (KW 14)', items:['Handbau oder semi-manuell','Ziel: funktionale Prototypen für alle Tests','PCB bestückt, Gehäuse aus Rapid-Prototyping','Keine Serienfreigabe — Lernen & Befunde sammeln'] },
+  'T_DVT': { title:'DVT Probeproduktion — 20–30 Einheiten (KW 24)', items:['Near-series Bestückung, PCB aus Serientool','Erste Spritzguss-Muster (T1-Werkzeug)','Produktionstauglichkeit prüfen','Montageanleitung wird validiert','Yield-Auswertung: Ziel >80%'] },
+  'T_PVT': { title:'PVT Pilotproduktion — 50–200 Einheiten (KW 37)', items:['Produktion mit Serientools und Serienlinien','Serienbestückung, vollautomatisch','Yield-Ziel: ≥95%','Qualitätskontrolle und SOP werden validiert','Erste Einheiten für Markteinführung nutzbar'] },
+  'SOP_STAR': { title:'SOP — Serienstart (KW 52)', items:['MP1: erste reguläre Seriencharge','Qualitätsfreigabe durch QA','Auslieferung an Kunde / Lager','Projektabschluss'] },
+
+  // TASKS — bars don't need tooltip, symbols do
+  'HW_PCB_FREEZE': { title:'PCB Fertigungsfreigabe (KW 12)', items:['Gerber-Daten an Fertiger übergeben','DRC & ERC fehlerfrei','Impedanzkontrollierte Lagen spezifiziert'] },
+  'SW_FREEZE': { title:'SW-Freeze DVT (KW 28)', items:['Alle geplanten Features implementiert','Code-Review & MISRA-Check bestanden','Version eingefroren — nur noch Bugfixes'] },
+  'CE_CERT': { title:'CE-Zertifikat erhalten (KW 36)', items:['Notified Body hat alle Berichte geprüft','EMV-Direktive 2014/30/EU: bestanden','LVD (Low Voltage) bestanden','RoHS/REACH: konform','DoC unterzeichnet, CE-Kennzeichnung freigegeben'] },
+};
+
+// ── ROW DEFINITIONS ───────────────────────────────────────────────
+// type: 'title'|'months'|'weeks'|'sec'|'task'
+// sec for task rows: gate|dr|qual|kost|prod|hw|sw|test|cert
+// events: [{w, type, tip}]  (type from SYM)
+// bar: {w1,w2,color}
+
+const ROWS = [
+  {type:'title', text:'MASTER SCHEDULE  ·  Hardware-Produkt (Strukturmechanik + PCB + Software)  ·  Jan – Dez 2025  ·  Serienstart: KW 52'},
+  {type:'months'},
+  {type:'weeks'},
+
+  // ── GATES & PHASEN ──────────────────────────────────────────────
+  {type:'sec', sec:'gate', label:'◆  PROJEKT-GATES  ·  Konzept → EVT → DVT → PVT → SOP'},
+  {type:'task', sec:'gate', label:'Gate 0  —  Konzept freigegeben',       events:[{w:1,  type:'gate', tip:'G0'}]},
+  {type:'task', sec:'gate', label:'Gate 1  —  EVT Exit',                  events:[{w:21, type:'gate', tip:'G1'}]},
+  {type:'task', sec:'gate', label:'Gate 2  —  DVT Exit',                  events:[{w:36, type:'gate', tip:'G2'}]},
+  {type:'task', sec:'gate', label:'Gate 3  —  PVT Exit  /  Serienreife',  events:[{w:43, type:'gate', tip:'G3'}]},
+  {type:'task', sec:'gate', label:'SOP  —  Serienstart  🎯',              events:[{w:52, type:'gate', tip:'SOP'}]},
+
+  // ── DESIGN REVIEWS ───────────────────────────────────────────────
+  {type:'sec', sec:'dr', label:'▲  DESIGN REVIEWS  ·  DR1 / DR2 / DR3 / DRF'},
+  {type:'task', sec:'dr', label:'DR1  —  Konzept & Anforderungen (KW 4)',     events:[{w:4,  type:'dr', tip:'DR1'}]},
+  {type:'task', sec:'dr', label:'DR2  —  Vordesign abgeschlossen (KW 12)',    events:[{w:12, type:'dr', tip:'DR2'}]},
+  {type:'task', sec:'dr', label:'DR3  —  DVT-Design freeze (KW 28)',          events:[{w:28, type:'dr', tip:'DR3'}]},
+  {type:'task', sec:'dr', label:'DRF  —  Final Design Review (KW 42)',        events:[{w:42, type:'dr', tip:'DRF'}]},
+
+  // ── KOSTEN ───────────────────────────────────────────────────────
+  {type:'sec', sec:'kost', label:'▼  KOSTEN  ·  Cost Engineering Gates'},
+  {type:'task', sec:'kost', label:'Kostenziel definiert (KW 4)',       events:[{w:4,  type:'cost', tip:'C1'}]},
+  {type:'task', sec:'kost', label:'EVT Kostenbewertung (KW 22)',       events:[{w:22, type:'cost', tip:'C2'}]},
+  {type:'task', sec:'kost', label:'DVT Wertanalyse (KW 29)',           events:[{w:29, type:'cost', tip:'C3'}]},
+  {type:'task', sec:'kost', label:'BOM Final Freeze (KW 42)',          events:[{w:42, type:'cost', tip:'CF'}]},
+  {type:'task', sec:'kost', label:'  BOM Aufbau & Lieferantenauswahl',  bar:{w1:2,  w2:12, color:'#b87820'}},
+  {type:'task', sec:'kost', label:'  Kostenoptimierung (DVT)',          bar:{w1:22, w2:30, color:'#b87820'}},
+
+  // ── PRODUKTION & TRIAL ───────────────────────────────────────────
+  {type:'sec', sec:'prod', label:'◇  PROBEPRODUKTION  ·  EVT / DVT / PVT  ·  ★ SOP'},
+  {type:'task', sec:'prod', label:'EVT Probeproduktion  —  5–10 Einh.',        events:[{w:14, type:'trial', tip:'T_EVT'}]},
+  {type:'task', sec:'prod', label:'DVT Probeproduktion  —  20–30 Einh.',       events:[{w:24, type:'trial', tip:'T_DVT'}]},
+  {type:'task', sec:'prod', label:'PVT Pilotproduktion  —  50–200 Einh.',      events:[{w:37, type:'trial', tip:'T_PVT'}]},
+  {type:'task', sec:'prod', label:'SOP  —  Serienstart  ★',                    events:[{w:52, type:'prod',  tip:'SOP_STAR'}]},
+  {type:'task', sec:'prod', label:'  DFM-Review Gehäuse / Struktur',            bar:{w1:7,  w2:11, color:'#a03030'}},
+  {type:'task', sec:'prod', label:'  Lieferantenqualifikation',                 bar:{w1:8,  w2:18, color:'#a03030'}},
+  {type:'task', sec:'prod', label:'  Prozess-Audit & SOP-Freigabe',             bar:{w1:39, w2:42, color:'#a03030'}},
+  {type:'task', sec:'prod', label:'  Schulung Produktionspersonal',             bar:{w1:46, w2:49, color:'#a03030'}},
+
+  // ── PCB & HARDWARE ───────────────────────────────────────────────
+  {type:'sec', sec:'hw', label:'○  PCB · HARDWARE  ·  Electronic Design'},
+  {type:'task', sec:'hw', label:'  Systemarchitektur & Blockdiagramm',    bar:{w1:1,  w2:3,  color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  Komponentenauswahl & BOM-Entwurf',     bar:{w1:2,  w2:6,  color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  Schaltplanentwicklung',                 bar:{w1:4,  w2:10, color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  PCB-Layout (Routing, Stack, EMV)',      bar:{w1:6,  w2:12, color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'PCB Fertigungsfreigabe (Gerber)',         events:[{w:12, type:'task', tip:'HW_PCB_FREEZE'}]},
+  {type:'task', sec:'hw', label:'  EVT PCB — Bestückung & Prototypen',    bar:{w1:13, w2:15, color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  EMV Pre-Scan (Labor)',                  bar:{w1:18, w2:20, color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  PCB Überarbeitung nach EVT',            bar:{w1:21, w2:25, color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  DVT PCB — Fertigung & Bestückung',     bar:{w1:29, w2:32, color:'#8b5530'}},
+  {type:'task', sec:'hw', label:'  PVT PCB — Produktionsmuster',          bar:{w1:38, w2:40, color:'#8b5530'}},
+
+  // ── SOFTWARE ─────────────────────────────────────────────────────
+  {type:'sec', sec:'sw', label:'○  SOFTWARE  ·  Firmware & Embedded'},
+  {type:'task', sec:'sw', label:'  SW-Architektur & Anforderungen',       bar:{w1:1,  w2:4,  color:'#2a5090'}},
+  {type:'task', sec:'sw', label:'  Bootloader & BSP (Board Support)',      bar:{w1:3,  w2:8,  color:'#2a5090'}},
+  {type:'task', sec:'sw', label:'  Kernfunktionalität (Sprint 1–3)',       bar:{w1:6,  w2:14, color:'#2a5090'}},
+  {type:'task', sec:'sw', label:'  Kommunikation CAN / ETH / BT',         bar:{w1:8,  w2:14, color:'#2a5090'}},
+  {type:'task', sec:'sw', label:'  OTA-Update & Diagnose',                 bar:{w1:14, w2:19, color:'#2a5090'}},
+  {type:'task', sec:'sw', label:'  SW-Integration & Systemtest',           bar:{w1:18, w2:25, color:'#2a5090'}},
+  {type:'task', sec:'sw', label:'SW-Freeze — DVT',                        events:[{w:28, type:'task', tip:'SW_FREEZE'}]},
+  {type:'task', sec:'sw', label:'  Bugfix-Sprint / PVT-SW-Freeze',        bar:{w1:36, w2:41, color:'#2a5090'}},
+
+  // ── TEST & V&V ───────────────────────────────────────────────────
+  {type:'sec', sec:'test', label:'○  TEST & V·V  ·  Verification & Validation'},
+  {type:'task', sec:'test', label:'  Testplan & Testspezifikation',        bar:{w1:4,  w2:8,  color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  Komponenteneinzel-Tests',             bar:{w1:10, w2:13, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  EVT Systemtest (Funktion, Perf.)',    bar:{w1:14, w2:18, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  EVT Umwelttests (Temp, Vib, IP)',     bar:{w1:16, w2:20, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  Failure Analysis & CAPA post-EVT',   bar:{w1:19, w2:21, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  DVT Systemtest (vollständig)',        bar:{w1:26, w2:31, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  DVT Reliability — HALT / HASS',      bar:{w1:29, w2:34, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  PVT Systemtest + Produktionstest',   bar:{w1:38, w2:42, color:'#2a6080'}},
+  {type:'task', sec:'test', label:'  Yield-Analyse & Serienfreigabe',     bar:{w1:42, w2:44, color:'#2a6080'}},
+
+  // ── ZERTIFIZIERUNG ───────────────────────────────────────────────
+  {type:'sec', sec:'cert', label:'○  ZERTIFIZIERUNG  ·  CE · RoHS · Compliance'},
+  {type:'task', sec:'cert', label:'  Normrecherche & Direktiven-Matrix',   bar:{w1:1,  w2:4,  color:'#5a3a80'}},
+  {type:'task', sec:'cert', label:'  Techn. Dokumentation (DHF aufbauen)', bar:{w1:8,  w2:16, color:'#5a3a80'}},
+  {type:'task', sec:'cert', label:'  Pre-Compliance EMV-Scan',             bar:{w1:18, w2:21, color:'#5a3a80'}},
+  {type:'task', sec:'cert', label:'  Risikoanalyse ISO 14971',             bar:{w1:20, w2:24, color:'#5a3a80'}},
+  {type:'task', sec:'cert', label:'  CE Zertifizierung (Notified Body)',   bar:{w1:30, w2:36, color:'#5a3a80'}},
+  {type:'task', sec:'cert', label:'  RoHS / REACH Konformität',            bar:{w1:34, w2:37, color:'#5a3a80'}},
+  {type:'task', sec:'cert', label:'CE-Zertifikat erhalten',               events:[{w:36, type:'task', tip:'CE_CERT'}]},
+  {type:'task', sec:'cert', label:'  Declaration of Conformity (DoC)',     bar:{w1:38, w2:41, color:'#5a3a80'}},
+];
+
+// ── TOOLTIP ──────────────────────────────────────────────────────
+const tt = document.getElementById('tt');
+const ttT = document.getElementById('tt-title');
+const ttB = document.getElementById('tt-body');
+
+function showTT(e, tipKey) {
+  const d = TIPS[tipKey]; if (!d) return;
+  ttT.textContent = d.title;
+  ttB.innerHTML = `<ul class="tt-items">${d.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  tt.classList.add('show');
+  moveTT(e);
+}
+function moveTT(e) {
+  let x = e.clientX+14, y = e.clientY-10;
+  if (x+320>window.innerWidth) x = e.clientX-330;
+  tt.style.left=x+'px'; tt.style.top=y+'px';
+}
+function hideTT() { tt.classList.remove('show'); }
+document.addEventListener('mousemove', moveTT);
+
+// ── BUILD TABLE ───────────────────────────────────────────────────
+const tb = document.getElementById('tb');
+
+function makeTR(...cls) {
+  const tr = document.createElement('tr');
+  cls.forEach(c=>c&&tr.classList.add(c));
+  return tr;
+}
+function makeTD(...cls) {
+  const td = document.createElement('td');
+  cls.forEach(c=>c&&td.classList.add(c));
+  return td;
+}
+
+ROWS.forEach(row => {
+  if (row.type === 'title') {
+    const tr = makeTR('row-title');
+    const td = makeTD('lc'); td.colSpan = 1+ALL_W.length; td.textContent = row.text;
+    tr.appendChild(td); tb.appendChild(tr); return;
+  }
+
+  if (row.type === 'months') {
+    const tr = makeTR('row-months');
+    const th0 = document.createElement('th'); th0.className='lc'; th0.textContent=''; tr.appendChild(th0);
+    MONTHS.forEach(m => {
+      const th = document.createElement('th');
+      th.colSpan = m.w.length; th.textContent = m.n; tr.appendChild(th);
+    });
+    tb.appendChild(tr); return;
+  }
+
+  if (row.type === 'weeks') {
+    const tr = makeTR('row-weeks');
+    const th0 = document.createElement('th'); th0.className='lc'; th0.textContent='KW →'; tr.appendChild(th0);
+    ALL_W.forEach(w => {
+      const th = document.createElement('th');
+      th.className = 'wc'; th.textContent = w;
+      const mi = wMonth[w];
+      if (w === mLastW[mi]) th.style.borderRight='1px solid rgba(255,255,255,0.18)';
+      tr.appendChild(th);
+    });
+    tb.appendChild(tr); return;
+  }
+
+  if (row.type === 'sec') {
+    const tr = makeTR('row-sec', 's-'+row.sec);
+    const td0 = makeTD('lc'); td0.textContent = row.label; tr.appendChild(td0);
+    ALL_W.forEach(w => {
+      const td = makeTD('wc');
+      const mi = wMonth[w];
+      if (w === mLastW[mi]) td.style.borderRight='1px solid rgba(255,255,255,0.15)';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr); return;
+  }
+
+  // TASK row
+  const tr = makeTR('row-task', 's-'+row.sec+'-bg');
+  const td0 = makeTD('lc'); td0.textContent = row.label; tr.appendChild(td0);
+
+  ALL_W.forEach(w => {
+    const td = makeTD('wc');
+    const mi = wMonth[w]; if (w===mLastW[mi]) td.classList.add('me');
+
+    // bar?
+    if (row.bar && w>=row.bar.w1 && w<=row.bar.w2) {
+      const barDiv = document.createElement('div');
+      barDiv.className = 'bar';
+      barDiv.style.color = row.bar.color;
+      barDiv.style.background = row.bar.color;
+      td.appendChild(barDiv);
+    }
+
+    // events?
+    if (row.events) {
+      const ev = row.events.find(e=>e.w===w);
+      if (ev) {
+        const s = SYM[ev.type];
+        const sp = document.createElement('span');
+        sp.className = 'sym';
+        sp.textContent = s.ch;
+        sp.style.color = s.color;
+        if (ev.type === 'gate') sp.style.fontSize = '16px';
+        if (ev.tip) {
+          sp.addEventListener('mouseenter', e => showTT(e, ev.tip));
+          sp.addEventListener('mouseleave', hideTT);
+        }
+        td.appendChild(sp);
+        // clear any bar bg
+        td.style.background = '';
+      }
+    }
+    tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+});
+
+// month-end border pass
+document.querySelectorAll('tr.row-task td.wc.me').forEach(td=>{
+  td.style.borderRight='1px solid #c0bab0';
+});
+</script>
+</body>
+</html>

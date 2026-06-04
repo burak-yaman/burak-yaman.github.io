@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fault Tree Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #1b2d45;
+  --navy2:  #2e4460;
+  --stone:  #e2ddd4;
+  --stone2: #c8c2b5;
+  --ivory:  #f6f2eb;
+  --paper:  #faf8f4;
+  --ink:    #18160f;
+  --sans:   'DM Sans', sans-serif;
+
+  /* node colors — soft, desaturated */
+  --top:    #b5351b;   /* deep muted red  */
+  --l1:     #1b4060;   /* navy-blue       */
+  --l2:     #3a5e40;   /* muted forest    */
+  --l3:     #5c4320;   /* warm brown      */
+  --basic:  #4a4a6a;   /* slate violet    */
+  --gate-or:  #7a5210;
+  --gate-and: #1b4060;
+
+  --conn:   #b8b2a8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.4;
+}
+
+/* ── TOP BAR ── */
+.top-bar{
+  background:var(--navy);
+  color:#fff;
+  padding:0.85rem 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:0.75rem;
+}
+.top-bar h1{font-size:13px;font-weight:500;letter-spacing:0.06em;}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;}
+.leg-item{display:flex;align-items:center;gap:0.4rem;font-size:11px;color:rgba(255,255,255,0.7);}
+.leg-node{width:14px;height:10px;border-radius:2px;}
+
+/* ── SCROLL CANVAS ── */
+.canvas-wrap{overflow:auto;padding:2rem 1.5rem 3rem;}
+
+/* ── TREE LAYOUT ── */
+.tree{display:flex;flex-direction:column;align-items:center;gap:0;}
+
+/* level row */
+.level{display:flex;justify-content:center;gap:0;position:relative;}
+
+/* connector lines drawn with SVG overlay */
+.tree-svg{position:absolute;top:0;left:0;pointer-events:none;}
+
+/* ── NODE ── */
+.node{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+}
+.node-box{
+  border-radius:6px;
+  padding:8px 12px;
+  text-align:center;
+  cursor:default;
+  transition:transform 0.15s, box-shadow 0.15s;
+  position:relative;
+  z-index:2;
+}
+.node-box:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.15);}
+.node-box .node-id{
+  font-size:8px;letter-spacing:0.1em;opacity:0.65;margin-bottom:3px;text-transform:uppercase;
+}
+.node-box .node-label{
+  font-size:11px;font-weight:500;line-height:1.35;
+}
+.node-box .node-prob{
+  font-size:9px;margin-top:4px;opacity:0.7;font-style:italic;
+}
+
+/* GATE badge */
+.gate-badge{
+  margin-top:4px;
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:0.1em;
+  padding:2px 7px;
+  border-radius:10px;
+  text-transform:uppercase;
+  z-index:3;
+}
+.gate-or  {background:rgba(122,82,16,0.15);color:var(--gate-or);border:1px solid rgba(122,82,16,0.3);}
+.gate-and {background:rgba(27,64,96,0.15); color:var(--gate-and);border:1px solid rgba(27,64,96,0.3);}
+
+/* Level colors */
+.lv-top   .node-box{background:#fce8e3;border:1.5px solid #e8a090;color:#7a1a0a;}
+.lv-1     .node-box{background:#e3ecf5;border:1.5px solid #8aaed0;color:#0e2840;}
+.lv-2     .node-box{background:#e6f0e8;border:1.5px solid #8ec09a;color:#1a3a20;}
+.lv-3     .node-box{background:#f0e8dc;border:1.5px solid #c0a070;color:#3a2a10;}
+.lv-basic .node-box{background:#eeedf5;border:1.5px solid #a0a0c8;color:#2a2a50;}
+
+/* BASIC event diamond shape */
+.lv-basic .node-box{
+  transform:none;
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  padding:18px 14px;
+  border-radius:0;
+  min-width:110px;
+  min-height:70px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.lv-basic .node-box:hover{transform:scale(1.05);}
+
+/* vertical connector line from node downward */
+.v-line{
+  width:2px;
+  background:var(--conn);
+  position:relative;
+  z-index:1;
+}
+
+/* horizontal connector — done via SVG in JS */
+
+/* ── TOOLTIP ── */
+.tooltip{
+  display:none;
+  position:fixed;
+  z-index:100;
+  background:#fff;
+  border:1px solid var(--stone);
+  padding:10px 14px;
+  border-radius:6px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.12);
+  max-width:280px;
+  font-size:11px;
+  line-height:1.6;
+  color:var(--ink);
+  pointer-events:none;
+}
+.tooltip.show{display:block;}
+.tooltip strong{display:block;margin-bottom:4px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>FAULT TREE ANALYSIS (FTA) · Systemausfall: Gerät startet nicht / funktioniert nicht</h1>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-node" style="background:#fce8e3;border:1px solid #e8a090;"></span>Top-Event</span>
+    <span class="leg-item"><span class="leg-node" style="background:#e3ecf5;border:1px solid #8aaed0;"></span>Level 1 (Hauptursache)</span>
+    <span class="leg-item"><span class="leg-node" style="background:#e6f0e8;border:1px solid #8ec09a;"></span>Level 2 (Teilursache)</span>
+    <span class="leg-item"><span class="leg-node" style="background:#f0e8dc;border:1px solid #c0a070;"></span>Level 3</span>
+    <span class="leg-item"><span class="leg-node" style="background:#eeedf5;border:1px solid #a0a0c8;transform:rotate(45deg);"></span>Basic Event</span>
+    <span class="leg-item" style="color:rgba(255,255,255,0.5);font-size:10px;">Hover für Details</span>
+  </div>
+</div>
+
+<div class="canvas-wrap">
+  <div id="tree-root"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ── TREE DATA ─────────────────────────────────────────────────────
+const tree = {
+  id:"FTA-00", level:"top",
+  label:"SYSTEMAUSFALL\nGerät nicht betriebsfähig",
+  prob:"p = system",
+  gate:"OR",
+  detail:"Gesamtausfall des Hardware-Produkts. Kein Betrieb möglich. Top-Event für alle Kausalanalysen.",
+  children:[
+    {
+      id:"FTA-01", level:1,
+      label:"Spannungsversorgung\nausgefallen",
+      prob:"~10⁻³/h",
+      gate:"OR",
+      detail:"Kein oder falsches Versorgungspotential am MCU / ICs. Häufigste Fehlerursache in der Feldphase.",
+      children:[
+        {
+          id:"FTA-01a", level:2,
+          label:"Eingangsspannung\naußerhalb Spec",
+          prob:"~2×10⁻⁴/h",
+          gate:"AND",
+          detail:"Versorgung <7V oder >30V (Spec: 9–24V DC). Externes Problem – Netzteil oder Kabel.",
+          children:[
+            {id:"FTA-01a-I", level:"basic", label:"Netzteil liefert\nfalsche Spannung", prob:"~10⁻⁴/h", detail:"Lieferantenfehler oder thermische Überlastung des Netzteils. Präventiv: Lieferantenqualifikation, IEC 62368."},
+            {id:"FTA-01a-II", level:"basic", label:"Kabel beschädigt\n(Temp./Bruch)", prob:"~5×10⁻⁵/h", detail:"Aderbruch oder Isolationsschaden durch Temperaturbeanspruchung. Präventiv: UL/CSA Kabelspec, Temperaturklasse."},
+          ]
+        },
+        {
+          id:"FTA-01b", level:2,
+          label:"Interner Regler\ndefekt",
+          prob:"~5×10⁻⁵/h",
+          gate:"OR",
+          detail:"LDO / DCDC-Wandler liefert kein stabiles Potential. Testpunkt TP-VCC zur Diagnose.",
+          children:[
+            {id:"FTA-01b-I", level:"basic", label:"PMIC Thermal\nShutdown", prob:"~2×10⁻⁵/h", detail:"Überhitzung des Power-Management-IC. Präventiv: Thermisches Design, Heatsink-Berechnung."},
+            {id:"FTA-01b-II", level:"basic", label:"Bauteilausfall\nLDO/DCDC", prob:"~3×10⁻⁵/h", detail:"Früh- oder Zufallsausfall des Spannungsreglers. Präventiv: Qualifizierter Lieferant, Burn-in-Test."},
+          ]
+        },
+        {
+          id:"FTA-01c", level:2,
+          label:"Kurzschluss durch\nFeuchtigkeit",
+          prob:"~10⁻⁵/h",
+          gate:"AND",
+          detail:"Leitfähiges Medium zwischen VCC und GND. Isolationstest und IP54-Dichtigkeitsprüfung als Erkennungsmaßnahme.",
+          children:[
+            {id:"FTA-01c-I", level:"basic", label:"Dichtung versagt\n(IP54)", prob:"~5×10⁻⁶/h", detail:"O-Ring-Versagen oder Montagefehler. Präventiv: EPDM O-Ring, Drehmomentkontrolle, IP-Test je Charge."},
+          ]
+        },
+      ]
+    },
+    {
+      id:"FTA-02", level:1,
+      label:"Firmware korrupt /\nnicht bootfähig",
+      prob:"~5×10⁻⁵/Anfr.",
+      gate:"OR",
+      detail:"MCU kann keine gültige Firmware ausführen. Software-seitige Ursachen.",
+      children:[
+        {
+          id:"FTA-02a", level:2,
+          label:"Flash-Speicher\nbeschädigt",
+          prob:"~10⁻⁶/h",
+          gate:"AND",
+          detail:"ECC-korrigierbarer oder unkorigierbarer Bit-Fehler im NOR/NAND Flash. ECC muss aktiviert sein.",
+          children:[
+            {id:"FTA-02a-I", level:"basic", label:"Bit-Fehler >\nECC-Kapazität", prob:"<10⁻⁷/h", detail:"Überschreitung der ECC-Korrekturfähigkeit nach Lagerung oder Bestrahlung. Präventiv: qualifizierter Flash, ECC-Monitoring."},
+          ]
+        },
+        {
+          id:"FTA-02b", level:2,
+          label:"OTA-Update\nunvollständig",
+          prob:"~5×10⁻⁵/Update",
+          gate:"AND",
+          detail:"Firmware-Update durch Stromausfall unterbrochen. Kein Rollback = dauerhafter Ausfall.",
+          children:[
+            {id:"FTA-02b-I", level:"basic", label:"Stromausfall während\nFlash-Schreibvorgang", prob:"~10⁻³/Update", detail:"Spannungsabfall am PMIC während OTA. Präventiv: Brown-out Detection, Supercap-Puffer, A/B Dual-Bank."},
+            {id:"FTA-02b-II", level:"basic", label:"Kein Rollback-\nMechanismus", prob:"Design-Fehler", detail:"Fehlender A/B Partition-Fallback. Präventiv: Dual-Bank OTA, CRC32 Verifizierung vor Boot."},
+          ]
+        },
+        {
+          id:"FTA-02c", level:2,
+          label:"Stack-Overflow /\nMemory Corruption",
+          prob:"~2×10⁻⁴/h",
+          gate:"OR",
+          detail:"Laufzeitfehler zerstört Programm-Kontext. Watchdog als Erkennungsmaßnahme.",
+          children:[
+            {id:"FTA-02c-I", level:"basic", label:"Rekursion ohne\nTiefenlimit", prob:"Code-Fehler", detail:"Unbegrenzte Rekursion verbraucht den Stack. Präventiv: MISRA-C, statische Analyse, Stack-Size-Berechnung."},
+            {id:"FTA-02c-II", level:"basic", label:"Fehlender\nStack-Guard", prob:"Konfig-Fehler", detail:"Stack-Guard im RTOS nicht aktiviert. Präventiv: FreeRTOS Stack-Guard ON, Task-Stack-Monitoring."},
+          ]
+        },
+      ]
+    },
+    {
+      id:"FTA-03", level:1,
+      label:"Mechanischer\nDefekt",
+      prob:"~10⁻⁴/h",
+      gate:"OR",
+      detail:"Physischer Schaden verhindert Betrieb. Schnittstellen- oder Strukturversagen.",
+      children:[
+        {
+          id:"FTA-03a", level:2,
+          label:"Steckverbinder\nlose / oxidiert",
+          prob:"~3×10⁻⁴/h",
+          gate:"AND",
+          detail:"Kontaktwiderstand >50mΩ durch Oxidation oder mangelnde Crimpkraft. Vibrationstests als Erkennungsmaßnahme.",
+          children:[
+            {id:"FTA-03a-I", level:"basic", label:"Crimpkraft unter\nSpezifikation", prob:"~2×10⁻⁴/h", detail:"Fehler im Produktionsprozess. Präventiv: Crimpkraft-Protokoll, 100% Abzugskrafttest."},
+            {id:"FTA-03a-II", level:"basic", label:"Oxidation durch\nFeuchtigkeit", prob:"~10⁻⁴/h", detail:"Langzeitkorrosion an Steckkontakten. Präventiv: Vergoldete Kontakte, IP-Schutz."},
+          ]
+        },
+        {
+          id:"FTA-03b", level:2,
+          label:"Gehäusebruch\ndurch Vibration",
+          prob:"~10⁻⁵/h",
+          gate:"AND",
+          detail:"Strukturversagen bei Schwingungen über IEC 60068-2-6 Spec. FEM-Analyse als Präventivmaßnahme.",
+          children:[
+            {id:"FTA-03b-I", level:"basic", label:"Wandstärke\nunter 2.5mm", prob:"Design-Fehler", detail:"Zu geringe Materialstärke führt zu Schwingungsermüdung. Präventiv: FEM, Wandstärke ≥2.5mm, Rippenverstärkung."},
+          ]
+        },
+      ]
+    },
+    {
+      id:"FTA-04", level:1,
+      label:"Kommunikations-\nausfall",
+      prob:"~2×10⁻⁴/h",
+      gate:"OR",
+      detail:"CAN/ETH-Interfaces nicht erreichbar. SW- oder HW-seitige Ursache.",
+      children:[
+        {
+          id:"FTA-04a", level:2,
+          label:"EMV-Störung\nauf Busleitung",
+          prob:"~10⁻⁴/h",
+          gate:"AND",
+          detail:"Elektromagnetische Einstrahlung überschreitet Immunität. Pre-Compliance-Scan und Ferritperlen als Gegenmaßnahme.",
+          children:[
+            {id:"FTA-04a-I", level:"basic", label:"Fehlende Ferrite\nauf CAN/ETH", prob:"Design-Fehler", detail:"Kein EMV-Filter auf kritischen Leitungen. Präventiv: Ferritperlen nach EMV-Layoutregeln einbauen."},
+            {id:"FTA-04a-II", level:"basic", label:"Schlechtes\nGround-Plane", prob:"Design-Fehler", detail:"Unzureichende Massefläche im PCB-Layout. Präventiv: Ground-Fill auf allen Lagen, Impedanzkontrolle."},
+          ]
+        },
+        {
+          id:"FTA-04b", level:2,
+          label:"SW-Protokoll-\nfehler",
+          prob:"~10⁻⁴/h",
+          gate:"OR",
+          detail:"Fehler in Protokoll-Implementierung oder Timing. Systemtest als Erkennungsmaßnahme.",
+          children:[
+            {id:"FTA-04b-I", level:"basic", label:"Timing-Fehler\nim Treiber", prob:"Code-Fehler", detail:"Falsche Baudrate oder Bit-Timing-Konfiguration. Präventiv: Protokoll-Conformance-Test, Loopback-Test."},
+          ]
+        },
+      ]
+    },
+  ]
+};
+
+// ── RENDER ENGINE ─────────────────────────────────────────────────
+const LEVEL_CLASS = {top:'lv-top', 1:'lv-1', 2:'lv-2', 3:'lv-3', basic:'lv-basic'};
+const BOX_W = {top:170, 1:155, 2:148, 3:130, basic:112};
+const BOX_H = {top:70, 1:60, 2:58, 3:50, basic:65};
+const V_GAP = 60; // vertical gap between levels
+const H_GAP = 18; // horizontal gap between siblings
+
+const tooltip = document.getElementById('tooltip');
+
+function showTip(e, node) {
+  tooltip.innerHTML = `<strong>${node.id} — ${node.label.replace(/\n/,' ')}</strong>${node.detail}<br><span style="color:#888;font-size:10px;margin-top:4px;display:block;">p = ${node.prob}</span>`;
+  tooltip.classList.add('show');
+  moveTip(e);
+}
+function moveTip(e) {
+  let x = e.clientX + 16, y = e.clientY - 10;
+  if (x + 300 > window.innerWidth) x = e.clientX - 310;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top  = y + 'px';
+}
+function hideTip() { tooltip.classList.remove('show'); }
+
+document.addEventListener('mousemove', moveTip);
+
+// ── Layout calculation ────────────────────────────────────────────
+// Compute positions for each node using post-order traversal.
+// Returns {width, nodes:[{node, x, y, cx (center x), children_centers}]}
+
+function layout(node, depth=0) {
+  const bw = BOX_W[node.level] ?? 120;
+  if (!node.children || node.children.length === 0) {
+    node._w = bw + H_GAP;
+    node._depth = depth;
+    return;
+  }
+  node.children.forEach(c => layout(c, depth+1));
+  const total = node.children.reduce((s,c) => s + c._w, 0) - H_GAP;
+  node._w = Math.max(bw + H_GAP, total + H_GAP);
+  node._depth = depth;
+}
+
+// assign x positions
+function assignX(node, startX=0) {
+  const bw = BOX_W[node.level] ?? 120;
+  const cx = startX + node._w/2 - H_GAP/2;
+  node._cx = cx;
+  node._x  = cx - bw/2;
+  if (!node.children) return;
+  let cur = startX;
+  node.children.forEach(c => {
+    assignX(c, cur);
+    cur += c._w;
+  });
+}
+
+// collect all nodes flat with their positions
+function collectNodes(node, depth=0, arr=[]) {
+  arr.push({node, depth});
+  if (node.children) node.children.forEach(c => collectNodes(c, depth+1, arr));
+  return arr;
+}
+
+// ── Build DOM ─────────────────────────────────────────────────────
+layout(tree);
+assignX(tree, 0);
+const allNodes = collectNodes(tree);
+
+const totalW = tree._w;
+const maxDepth = Math.max(...allNodes.map(n => n.depth));
+
+// canvas height
+const canvasH = (maxDepth + 1) * (Math.max(...Object.values(BOX_H)) + V_GAP) + 40;
+const canvasW  = totalW + 40;
+
+// depth → y center
+function depthY(d) {
+  return 30 + d * (68 + V_GAP);
+}
+
+// Create SVG
+const root = document.getElementById('tree-root');
+root.style.position = 'relative';
+root.style.width = canvasW + 'px';
+root.style.height = canvasH + 'px';
+
+const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.setAttribute('width', canvasW);
+svg.setAttribute('height', canvasH);
+svg.style.position = 'absolute';
+svg.style.top = '0';
+svg.style.left = '0';
+svg.style.pointerEvents = 'none';
+root.appendChild(svg);
+
+// Draw connectors & nodes
+function drawNode(node, depth) {
+  const bw  = BOX_W[node.level] ?? 120;
+  const bh  = BOX_H[node.level] ?? 55;
+  const cx  = node._cx + 20;
+  const y   = depthY(depth);
+  const mid = y + bh/2;
+
+  // ── Draw node box ──
+  const div = document.createElement('div');
+  div.style.position  = 'absolute';
+  div.style.left      = (cx - bw/2) + 'px';
+  div.style.top       = y + 'px';
+  div.style.width     = bw + 'px';
+  div.style.zIndex    = '3';
+  div.className       = LEVEL_CLASS[node.level] ?? 'lv-3';
+
+  const box = document.createElement('div');
+  box.className = 'node-box';
+  box.style.width = bw + 'px';
+  box.style.minHeight = bh + 'px';
+
+  const idEl = document.createElement('div');
+  idEl.className = 'node-id';
+  idEl.textContent = node.id;
+
+  const lblEl = document.createElement('div');
+  lblEl.className = 'node-label';
+  lblEl.textContent = node.label.replace(/\n/,' ');
+
+  const probEl = document.createElement('div');
+  probEl.className = 'node-prob';
+  probEl.textContent = node.prob;
+
+  box.appendChild(idEl);
+  box.appendChild(lblEl);
+  box.appendChild(probEl);
+
+  // Gate badge (only if has children)
+  if (node.gate && node.children?.length) {
+    const g = document.createElement('div');
+    g.className = 'gate-badge ' + (node.gate==='AND' ? 'gate-and' : 'gate-or');
+    g.textContent = node.gate + '-Gate';
+    box.appendChild(g);
+  }
+
+  box.addEventListener('mouseenter', e => showTip(e, node));
+  box.addEventListener('mouseleave', hideTip);
+
+  div.appendChild(box);
+  root.appendChild(div);
+
+  // ── Draw SVG connectors ──
+  if (node.children?.length) {
+    const childDepth = depth + 1;
+    const childY = depthY(childDepth);
+    const parentBottom = y + bh + 8;
+    const junctionY = (parentBottom + childY - 8) / 2;
+
+    // vertical line down from this node
+    const vline = document.createElementNS('http://www.w3.org/2000/svg','line');
+    vline.setAttribute('x1', cx); vline.setAttribute('y1', y + bh);
+    vline.setAttribute('x2', cx); vline.setAttribute('y2', junctionY);
+    vline.setAttribute('stroke','#c8c2b5'); vline.setAttribute('stroke-width','1.5');
+    svg.appendChild(vline);
+
+    // horizontal line connecting children
+    if (node.children.length > 1) {
+      const leftChildCx  = node.children[0]._cx + 20;
+      const rightChildCx = node.children[node.children.length-1]._cx + 20;
+      const hline = document.createElementNS('http://www.w3.org/2000/svg','line');
+      hline.setAttribute('x1', leftChildCx); hline.setAttribute('y1', junctionY);
+      hline.setAttribute('x2', rightChildCx); hline.setAttribute('y2', junctionY);
+      hline.setAttribute('stroke','#c8c2b5'); hline.setAttribute('stroke-width','1.5');
+      svg.appendChild(hline);
+    }
+
+    // vertical lines up to each child
+    node.children.forEach(child => {
+      const childCx = child._cx + 20;
+      const vup = document.createElementNS('http://www.w3.org/2000/svg','line');
+      vup.setAttribute('x1', childCx); vup.setAttribute('y1', junctionY);
+      vup.setAttribute('x2', childCx); vup.setAttribute('y2', childY - 2);
+      vup.setAttribute('stroke','#c8c2b5'); vup.setAttribute('stroke-width','1.5');
+      svg.appendChild(vup);
+    });
+  }
+}
+
+// draw all
+allNodes.forEach(({node, depth}) => drawNode(node, depth));
+</script>
+</body>
+</html>

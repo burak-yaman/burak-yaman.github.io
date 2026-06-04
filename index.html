@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burak Yaman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ivory:    #f6f2eb;
+  --stone:    #e2ddd4;
+  --stone2:   #c8c2b5;
+  --stone3:   #9e9789;
+  --walnut:   #6b4226;
+  --navy:     #1b2d45;
+  --navy2:    #243b58;
+  --ink:      #18160f;
+  --paper:    #faf8f4;
+  --serif:    'Playfair Display', Georgia, serif;
+  --sans:     'Outfit', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ─── LANG TOGGLE ─── */
+.lang-pill {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 300;
+  display: flex;
+  background: var(--navy);
+  border-radius: 100px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(27,45,69,0.25);
+}
+.lang-pill button {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  padding: 0.4rem 1rem;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lang-pill button.active {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+/* ─── LANG VISIBILITY ─── */
+[data-de],[data-en] { display: none; }
+body.lang-de [data-de] { display: revert; }
+body.lang-en [data-en] { display: revert; }
+body.lang-de span[data-de],
+body.lang-en span[data-en] { display: inline; }
+body.lang-de li[data-de],
+body.lang-en li[data-en] { display: list-item; }
+
+/* ─── HERO ─── */
+.hero {
+  background: var(--stone);
+  position: relative;
+  overflow: hidden;
+  padding: 5rem 3rem 4rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2rem;
+  min-height: 340px;
+}
+
+/* subtle texture overlay */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 70% 50%, rgba(107,66,38,0.06) 0%, transparent 70%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(0,0,0,0.025) 40px
+    );
+  pointer-events: none;
+}
+
+.hero-text { position: relative; z-index: 1; }
+
+.hero-eyebrow {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--stone3);
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(3.5rem, 8vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+}
+
+.hero-sub {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--stone3);
+  letter-spacing: 0.04em;
+  margin-bottom: 2rem;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.htag {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.85rem;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(0,0,0,0.1);
+  color: #4a4038;
+  border-radius: 2px;
+}
+.htag.hl {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: rgba(255,255,255,0.9);
+}
+
+.hero-aside {
+  position: relative;
+  z-index: 1;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+.hero-aside a,
+.hero-aside span {
+  font-size: 12px;
+  color: var(--stone3);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  display: block;
+}
+.hero-aside a:hover { color: var(--walnut); }
+
+.permit {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  background: #deebd6;
+  border: 1px solid #b8d4ac;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #3d6630;
+  border-radius: 2px;
+}
+
+/* ─── TAB NAV ─── */
+.tab-nav {
+  background: var(--navy);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.tab-nav-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-nav-inner::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 1.1rem 1.6rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.tab-btn:hover { color: rgba(255,255,255,0.8); }
+.tab-btn.active {
+  color: #fff;
+  border-bottom-color: #c8a97e;
+}
+
+/* ─── CONTENT PANELS ─── */
+.panels { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+
+.panel { display: none; padding: 3.5rem 0; }
+.panel.active { display: block; }
+
+/* ─── PANEL HEADER ─── */
+.panel-title {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.panel-intro {
+  font-size: 0.95rem;
+  color: var(--stone3);
+  max-width: 580px;
+  margin-bottom: 3rem;
+  border-bottom: 1px solid var(--stone);
+  padding-bottom: 2rem;
+}
+
+/* ─── TIMELINE (Experience & Education) ─── */
+.timeline { display: flex; flex-direction: column; }
+
+.tl-item {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0 2.5rem;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--stone);
+  position: relative;
+}
+.tl-item:first-child { border-top: none; padding-top: 0; }
+
+.tl-left { padding-top: 0.15rem; }
+.tl-year {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--stone2);
+  line-height: 1.4;
+}
+.tl-co {
+  font-size: 12px;
+  color: var(--walnut);
+  margin-top: 0.3rem;
+  line-height: 1.4;
+}
+.tl-loc {
+  font-size: 11px;
+  color: var(--stone2);
+  margin-top: 0.1rem;
+}
+
+.tl-right {}
+.tl-role {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  line-height: 1.25;
+}
+
+.tl-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.2rem; }
+.tl-bullets li {
+  font-size: 0.88rem;
+  color: #4a4540;
+  padding-left: 1.1rem;
+  position: relative;
+  line-height: 1.65;
+}
+.tl-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 5px; height: 1px;
+  background: var(--walnut);
+}
+
+/* expandable context */
+.expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  color: var(--navy2);
+  background: none;
+  border: 1px solid var(--stone);
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+  font-family: var(--sans);
+}
+.expand-btn:hover { background: var(--stone); }
+.expand-btn .icon { font-size: 14px; transition: transform 0.2s; display: inline-block; }
+.expand-btn.open .icon { transform: rotate(45deg); }
+
+.context-box {
+  display: none;
+  margin-top: 1.25rem;
+  padding: 1.5rem;
+  background: var(--stone);
+  border-left: 3px solid var(--walnut);
+  border-radius: 0 2px 2px 0;
+}
+.context-box.open { display: block; }
+.context-box h5 {
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stone3);
+  margin-bottom: 0.4rem;
+  margin-top: 1rem;
+}
+.context-box h5:first-child { margin-top: 0; }
+.context-box p { font-size: 0.85rem; color: #4a4540; line-height: 1.75; }
+
+/* ─── SKILLS PANEL ─── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.skill-card {
+  background: #fff;
+  border: 1px solid var(--stone);
+  padding: 1.75rem;
+  border-radius: 2px;
+  transition: box-shadow 0.2s;
+}
+.skill-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+.sk-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.7;
+}
+.sk-title {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 400;
+  margin-bottom: 1rem;
+  color: var(--ink);
+}
+.sk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.sk-tag {
+  font-size: 11px;
+  padding: 0.25rem 0.65rem;
+  background: var(--ivory);
+  border: 1px solid var(--stone);
+  color: #4a4540;
+  border-radius: 2px;
+}
+
+/* lang bar for skills */
+.sk-lang-note {
+  font-size: 11px;
+  color: var(--stone2);
+  font-style: italic;
+}
+
+/* ─── PROFILE PANEL ─── */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+.profile-block h3 {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  margin-bottom: 1rem;
+  color: var(--ink);
+}
+.profile-block p {
+  font-size: 0.9rem;
+  color: #4a4540;
+  line-height: 1.8;
+  margin-bottom: 0.75rem;
+}
+.kv-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.kv-row { display: flex; gap: 1rem; align-items: baseline; border-bottom: 1px solid var(--stone); padding-bottom: 0.65rem; }
+.kv-row:last-child { border-bottom: none; }
+.kv-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone2); min-width: 110px; flex-shrink: 0; }
+.kv-val { font-size: 0.88rem; color: var(--ink); }
+.kv-val a { color: var(--navy); text-decoration: none; }
+.kv-val a:hover { text-decoration: underline; }
+
+.lang-bar-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.lang-row { display: flex; align-items: center; gap: 1rem; }
+.lang-name { font-size: 0.88rem; width: 100px; color: var(--ink); }
+.lang-level-label { font-size: 11px; color: var(--stone3); width: 50px; text-align: right; }
+.lang-bar-track {
+  flex: 1;
+  height: 3px;
+  background: var(--stone);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.lang-bar-fill {
+  height: 100%;
+  background: var(--navy);
+  border-radius: 10px;
+  transition: width 1s ease;
+}
+
+/* ─── ANSCHREIBEN PANEL ─── */
+.cl-wrapper {
+  max-width: 700px;
+}
+.cl-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+.cl-sel-btn {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 1.2rem;
+  background: none;
+  border: 1.5px solid var(--stone);
+  color: var(--stone3);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.cl-sel-btn.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.cl-sel-btn:hover:not(.active) { border-color: var(--navy2); color: var(--navy2); }
+
+.cl-doc { display: none; }
+.cl-doc.active { display: block; }
+.cl-doc-inner {
+  background: #fff;
+  border: 1px solid var(--stone);
+  padding: 3rem;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+}
+.cl-doc-inner p {
+  font-size: 0.92rem;
+  color: #3a3530;
+  line-height: 1.9;
+  margin-bottom: 1.1rem;
+}
+.cl-doc-inner p:last-of-type { margin-bottom: 0; }
+.cl-hint {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--stone);
+  border-left: 3px solid var(--stone2);
+  font-size: 0.82rem;
+  color: var(--stone3);
+  font-style: italic;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.3);
+  text-align: center;
+  padding: 2rem;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  margin-top: 4rem;
+}
+footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+footer a:hover { color: #fff; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+.panel.active > * {
+  animation: fadeUp 0.4s ease both;
+}
+.panel.active > *:nth-child(2) { animation-delay: 0.05s; }
+.panel.active > *:nth-child(3) { animation-delay: 0.1s; }
+
+.hero-text > * {
+  opacity: 0;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-text > *:nth-child(1) { animation-delay: 0.1s; }
+.hero-text > *:nth-child(2) { animation-delay: 0.2s; }
+.hero-text > *:nth-child(3) { animation-delay: 0.3s; }
+.hero-text > *:nth-child(4) { animation-delay: 0.4s; }
+.hero-aside { opacity: 0; animation: fadeUp 0.6s 0.45s ease both; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; padding: 5rem 1.5rem 2.5rem; }
+  .hero-aside { text-align: left; align-items: flex-start; }
+  .tl-item { grid-template-columns: 1fr; gap: 0.25rem; }
+  .tl-left { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: baseline; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .panels { padding: 0 1.25rem; }
+  .cl-doc-inner { padding: 1.5rem; }
+}
+
+.sub-tab {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  padding: 0.65rem 1.2rem;
+  background: none;
+  border: none;
+  color: var(--stone3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+}
+.sub-tab:hover { color: var(--ink); }
+.sub-tab.active-sub { color: var(--navy); border-bottom-color: var(--navy); font-weight: 500; }
+.sub-panel { animation: fadeUp 0.3s ease both; }
+
+/* ── IFRAME VIEWER ── */
+.doc-viewer-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--stone);
+  margin-bottom: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.doc-viewer-tabs::-webkit-scrollbar { display: none; }
+.dv-tab {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  padding: 0.75rem 1.4rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  color: var(--stone3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.dv-tab:hover { color: var(--ink); }
+.dv-tab.dv-active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 500; }
+.dv-tab .dv-icon {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.iframe-wrap {
+  display: none;
+  width: 100%;
+  border: 1px solid var(--stone);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.iframe-wrap.dv-show { display: block; }
+.iframe-wrap iframe {
+  width: 100%;
+  border: none;
+  display: block;
+}
+.iframe-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--stone);
+  border-bottom: 1px solid var(--stone2);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.iframe-toolbar .tf-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+.tf-actions { display: flex; gap: 0.5rem; }
+.tf-btn {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2px;
+  border: 1px solid var(--stone2);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  font-family: var(--sans);
+}
+.tf-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tf-btn.dl { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tf-btn.dl:hover { background: var(--navy2); }
+
+</style>
+</head>
+<body class="lang-de">
+
+<!-- LANG TOGGLE -->
+<div class="lang-pill">
+  <button id="btn-de" class="active" onclick="setLang('de')">DE</button>
+  <button id="btn-en" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">Profil · Portfolio</p>
+    <h1>Burak<br>Yaman</h1>
+    <p data-de class="hero-sub">Entwicklungsingenieur &nbsp;·&nbsp; Technische Projektkoordination</p>
+    <p data-en class="hero-sub">Development Engineer &nbsp;·&nbsp; Technical Project Coordination</p>
+    <div class="hero-tags">
+      <span class="htag">M.Sc. Engineering Management</span>
+      <span class="htag">B.Sc. Maschinenbau</span>
+      <span class="htag">4+ Jahre R&amp;D</span>
+      <span class="htag hl" data-de>Luft- · Raumfahrt / Verteidigung</span>
+      <span class="htag hl" data-en>Aerospace / Defence</span>
+      <span class="htag">PLM · V&amp;V · FMEA</span>
+    </div>
+  </div>
+  <div class="hero-aside">
+    <span>Bremen, Deutschland</span>
+    <a href="tel:+4915259909179">+49 152 59909179</a>
+    <a href="mailto:burak.yaman1994@gmail.com">burak.yaman1994@gmail.com</a>
+    <a href="https://www.linkedin.com/in/burak-yaman-a0295215b" target="_blank">LinkedIn ↗</a>
+    <div class="permit" data-de>✓ Unbeschränkte Arbeitserlaubnis</div>
+    <div class="permit" data-en>✓ Unrestricted Work Permit</div>
+  </div>
+</header>
+
+<!-- ═══ TAB NAV ═══ -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-de onclick="switchTab('profil')" data-tab="profil">Profil</button>
+    <button class="tab-btn active" data-en onclick="switchTab('profil')" data-tab="profil">Profile</button>
+
+    <button class="tab-btn" data-de onclick="switchTab('erfahrung')" data-tab="erfahrung">Berufserfahrung</button>
+    <button class="tab-btn" data-en onclick="switchTab('erfahrung')" data-tab="erfahrung">Experience</button>
+
+    <button class="tab-btn" data-de onclick="switchTab('bildung')" data-tab="bildung">Akademisches</button>
+    <button class="tab-btn" data-en onclick="switchTab('bildung')" data-tab="bildung">Education</button>
+
+    <button class="tab-btn" data-de onclick="switchTab('kenntnisse')" data-tab="kenntnisse">Kenntnisse</button>
+    <button class="tab-btn" data-en onclick="switchTab('kenntnisse')" data-tab="kenntnisse">Skills</button>
+
+    <button class="tab-btn" data-de onclick="switchTab('anschreiben')" data-tab="anschreiben">Anschreiben</button>
+    <button class="tab-btn" data-en onclick="switchTab('anschreiben')" data-tab="anschreiben">Cover Letter</button>
+    <button class="tab-btn" data-de onclick="switchTab('referenzen')" data-tab="referenzen">Referenzen</button>
+    <button class="tab-btn" data-en onclick="switchTab('referenzen')" data-tab="referenzen">References</button>
+    <button class="tab-btn" data-de onclick="switchTab('vorlagen')" data-tab="vorlagen">Arbeitsbeispiele</button>
+    <button class="tab-btn" data-en onclick="switchTab('vorlagen')" data-tab="vorlagen">Work Samples</button>
+    <button class="tab-btn" data-de onclick="switchTab('dokumente')" data-tab="dokumente">Dokumente</button>
+    <button class="tab-btn" data-en onclick="switchTab('dokumente')" data-tab="dokumente">Documents</button>
+  </div>
+</nav>
+
+<!-- ═══ PANELS ═══ -->
+<div class="panels">
+
+  <!-- ── PROFIL ── -->
+  <div class="panel active" id="panel-profil">
+    <div data-de>
+      <p class="panel-title">Über mich</p>
+      <p class="panel-intro">Persönliches Profil, Kontakt und Sprachkenntnisse – ein erster Überblick.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">About me</p>
+      <p class="panel-intro">Personal profile, contact information, and language skills – a first overview.</p>
+    </div>
+
+    <div class="profile-grid">
+      <div>
+        <div class="profile-block">
+          <h3 data-de>Kurzprofil</h3>
+          <h3 data-en>Summary</h3>
+          <p data-de>
+            Maschinenbauingenieur mit über vier Jahren Erfahrung in technischer Projektkoordination
+            und Produktentwicklung – von der Anforderungsdefinition bis zur Serienreife.
+            Erfahren in V&amp;V-Tests, PLM-Systemen (Teamcenter) und der Abstimmung
+            mit interdisziplinären, internationalen Teams.
+          </p>
+          <p data-en>
+            Mechanical engineer with over four years of experience in technical project
+            coordination and product development – from requirements definition through series release.
+            Experienced in V&amp;V testing, PLM systems (Teamcenter), and alignment
+            with cross-functional international teams.
+          </p>
+          <p data-de>
+            Mein Ziel: eine technisch anspruchsvolle Rolle in der Luft- und Raumfahrt- oder
+            Verteidigungsindustrie, wo höchste Qualitäts- und Sicherheitsstandards
+            den Alltag prägen.
+          </p>
+          <p data-en>
+            My goal: a technically demanding role in the aerospace or defence sector,
+            where the highest quality and safety standards define the working environment.
+          </p>
+        </div>
+
+        <div class="profile-block" style="margin-top:2rem">
+          <h3 data-de>Sprachen</h3>
+          <h3 data-en>Languages</h3>
+          <div class="lang-bar-profile">
+            <div class="lang-row">
+              <span class="lang-name" data-de>Deutsch</span>
+              <span class="lang-name" data-en>German</span>
+              <div class="lang-bar-track"><div class="lang-bar-fill" style="width:88%"></div></div>
+              <span class="lang-level-label">C1</span>
+            </div>
+            <div class="lang-row">
+              <span class="lang-name" data-de>Englisch</span>
+              <span class="lang-name" data-en>English</span>
+              <div class="lang-bar-track"><div class="lang-bar-fill" style="width:88%"></div></div>
+              <span class="lang-level-label">C1</span>
+            </div>
+            <div class="lang-row">
+              <span class="lang-name" data-de>Türkisch</span>
+              <span class="lang-name" data-en>Turkish</span>
+              <div class="lang-bar-track"><div class="lang-bar-fill" style="width:100%"></div></div>
+              <span class="lang-level-label" data-de>Muttersp.</span>
+              <span class="lang-level-label" data-en>Native</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="profile-block">
+          <h3 data-de>Kontakt · Details</h3>
+          <h3 data-en>Contact · Details</h3>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-label" data-de>Standort</span>
+              <span class="kv-label" data-en>Location</span>
+              <span class="kv-val" data-de>Bremen · flexibel in DE</span>
+              <span class="kv-val" data-en>Bremen · flexible within DE</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">Telefon</span>
+              <span class="kv-val"><a href="tel:+4915259909179">+49 152 59909179</a></span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">E-Mail</span>
+              <span class="kv-val"><a href="mailto:burak.yaman1994@gmail.com">burak.yaman1994@gmail.com</a></span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">LinkedIn</span>
+              <span class="kv-val"><a href="https://www.linkedin.com/in/burak-yaman-a0295215b" target="_blank">Profil öffnen ↗</a></span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label" data-de>Arbeitserlaubnis</span>
+              <span class="kv-label" data-en>Work permit</span>
+              <span class="kv-val" data-de>Unbeschränkt · Deutschland</span>
+              <span class="kv-val" data-en>Unrestricted · Germany</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label" data-de>Verfügbarkeit</span>
+              <span class="kv-label" data-en>Availability</span>
+              <span class="kv-val" data-de>Sofort</span>
+              <span class="kv-val" data-en>Immediately</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-block" style="margin-top:2rem">
+          <h3 data-de>Zielbranchen</h3>
+          <h3 data-en>Target Industries</h3>
+          <div class="sk-tags" style="margin-top:0.5rem">
+            <span class="sk-tag" data-de>Luft- · Raumfahrt</span>
+            <span class="sk-tag" data-en>Aerospace</span>
+            <span class="sk-tag" data-de>Verteidigungsindustrie</span>
+            <span class="sk-tag" data-en>Defence</span>
+            <span class="sk-tag" data-de>Komplexer Maschinenbau</span>
+            <span class="sk-tag" data-en>Complex Mechanical Engineering</span>
+            <span class="sk-tag" data-de>Schienenfahrzeuge</span>
+            <span class="sk-tag" data-en>Rail Vehicles</span>
+            <span class="sk-tag" data-de>Energie · Turbinen</span>
+            <span class="sk-tag" data-en>Energy · Turbines</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BERUFSERFAHRUNG ── -->
+  <div class="panel" id="panel-erfahrung">
+    <div data-de>
+      <p class="panel-title">Beruflicher Werdegang</p>
+      <p class="panel-intro">Über vier Jahre in der technischen Produktentwicklung bei einem internationalen Konzern – ergänzt durch frühe Industriepraktika.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">Work Experience</p>
+      <p class="panel-intro">Over four years in technical product development at an international corporation – complemented by early industry internships.</p>
+    </div>
+
+    <div class="timeline">
+
+      <!-- Daikin -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">07.2019 – 09.2023</div>
+          <div class="tl-co">Daikin Turkey</div>
+          <div class="tl-loc">Sakarya, TR</div>
+        </div>
+        <div class="tl-right">
+          <p class="tl-role" data-de>Senior R&amp;D Engineer<br><small style="font-size:0.8em;color:var(--stone3);font-family:var(--sans);font-weight:300">Entwicklungsingenieur</small></p>
+          <p class="tl-role" data-en>Senior R&amp;D Engineer<br><small style="font-size:0.8em;color:var(--stone3);font-family:var(--sans);font-weight:300">Development Engineer</small></p>
+          <ul class="tl-bullets" data-de>
+            <li>Leitung und Koordination von F&amp;E-Projekten im Bereich Produktentwicklung</li>
+            <li>Erstellung und Nachverfolgung von Projekt- und Terminplänen mit interdisziplinären Fachbereichen</li>
+            <li>Technische Abstimmung zwischen Entwicklung, Produktion und Qualität</li>
+            <li>Planung, Koordination und Auswertung von Verifizierungs- und Validierungstests (V&amp;V)</li>
+            <li>Begleitung technischer Änderungen bis zur Serienreife; Design FMEA</li>
+            <li>Pflege technischer Produktdaten und Dokumentationen im PLM-System Teamcenter</li>
+            <li>CAD-Unterstützung mit Solid Edge (2D/3D); EBOM-Strukturpflege</li>
+            <li>Zusammenarbeit mit internationalen und interdisziplinären Teams</li>
+          </ul>
+          <ul class="tl-bullets" data-en>
+            <li>Led and coordinated R&amp;D projects across the product development lifecycle</li>
+            <li>Created and tracked project schedules and milestone plans with cross-functional departments</li>
+            <li>Technical alignment between development, production, and quality teams</li>
+            <li>Planned, coordinated, and evaluated V&amp;V testing campaigns</li>
+            <li>Managed technical changes to series release; Design FMEA</li>
+            <li>Maintained product data and documentation in PLM system Teamcenter</li>
+            <li>CAD support via Solid Edge (2D/3D); EBOM structure maintenance</li>
+            <li>Collaborated with international and cross-functional teams</li>
+          </ul>
+          <button class="expand-btn" onclick="toggleCtx(this)">
+            <span class="icon">+</span>
+            <span data-de>Unternehmenskontext · Details</span>
+            <span data-en>Company context · details</span>
+          </button>
+          <div class="context-box" data-de>
+            <h5>Über Daikin Turkey</h5>
+            <p>Tochterunternehmen der japanischen Daikin Industries Ltd. – weltweit führender HVAC-Hersteller (ca. 25 Mrd. USD Umsatz, über 90.000 Mitarbeitende). Das Werk in Sakarya produziert Wärmepumpen und Klimasysteme für den europäischen Markt und arbeitet eng mit dem europäischen Stammhaus in Belgien zusammen.</p>
+            <h5>Kontext der Rolle</h5>
+            <p>Eingebettet in ein interdisziplinäres Entwicklungsteam, das neue Produktgenerationen von der Konzeptphase bis zur Serienfreigabe begleitet – typischerweise ausgerichtet an EU-Effizienzklassen (A+++). Regelmäßige Abstimmung mit Daikin Europe N.V. (Belgien) sowie internationalen Lieferanten.</p>
+            <h5>Methoden · Tools</h5>
+            <p>Teamcenter (PLM/PDM), Solid Edge 2D/3D, Design FMEA, EBOM-Strukturen, Gate-Review-Prozesse, Prüfstands-Testplanung, Lieferantenrückmeldungsanalyse, Piping Stress Analysis (EDC-zertifiziert).</p>
+          </div>
+          <div class="context-box" data-en>
+            <h5>About Daikin Turkey</h5>
+            <p>Subsidiary of Japan-headquartered Daikin Industries Ltd. – one of the world's leading HVAC manufacturers (~$25B revenue, 90,000+ employees). The Sakarya plant produces heat pumps and climate systems for European markets, operating in close coordination with the European headquarters in Belgium.</p>
+            <h5>Role Context</h5>
+            <p>Embedded in a cross-functional development team guiding new product generations from concept through series release – typically targeting EU efficiency class A+++. Regular coordination with Daikin Europe N.V. (Belgium) and international suppliers.</p>
+            <h5>Methods · Tools</h5>
+            <p>Teamcenter (PLM/PDM), Solid Edge 2D/3D, Design FMEA, EBOM structures, gate-review processes, test rig planning, supplier feedback analysis, Piping Stress Analysis (EDC-certified).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toyota -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">08.2016</div>
+          <div class="tl-co">Toyota Motor Mfg Turkey</div>
+          <div class="tl-loc">Sakarya, TR</div>
+        </div>
+        <div class="tl-right">
+          <p class="tl-role" data-de>Ingenieurpraktikant – Produktion · Qualität</p>
+          <p class="tl-role" data-en>Engineering Intern – Production · Quality</p>
+          <ul class="tl-bullets" data-de>
+            <li>Produktions- und Qualitätsprozesse nach dem Toyota Production System (TPS)</li>
+            <li>Grundlagen von Lean Management, Kaizen und Six Sigma</li>
+          </ul>
+          <ul class="tl-bullets" data-en>
+            <li>Production and quality processes under the Toyota Production System (TPS)</li>
+            <li>Foundations of Lean Management, Kaizen, and Six Sigma</li>
+          </ul>
+          <button class="expand-btn" onclick="toggleCtx(this)">
+            <span class="icon">+</span>
+            <span data-de>Kontext</span>
+            <span data-en>Context</span>
+          </button>
+          <div class="context-box" data-de>
+            <h5>Über TMMT</h5>
+            <p>Toyota Motor Manufacturing Turkey produziert seit 1994 Fahrzeuge für den europäischen Markt (u. a. Corolla) am Standort Adapazarı. Das Werk ist nach IATF 16949 zertifiziert und gilt als Referenzstandort für Lean-Produktion. Einblick in Kaizen-Workshops, Andon-Systeme und Poka-yoke-Methoden.</p>
+          </div>
+          <div class="context-box" data-en>
+            <h5>About TMMT</h5>
+            <p>Toyota Motor Manufacturing Turkey has produced vehicles for the European market (incl. Corolla) since 1994 in Adapazarı. Certified to IATF 16949 and a reference site for lean manufacturing. Exposure to Kaizen workshops, Andon systems, and Poka-yoke methods.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Otokar -->
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">08.2015</div>
+          <div class="tl-co">Otokar Defence Industry</div>
+          <div class="tl-loc">Sakarya, TR</div>
+        </div>
+        <div class="tl-right">
+          <p class="tl-role" data-de>Ingenieurpraktikant – After-Sales · Service</p>
+          <p class="tl-role" data-en>Engineering Intern – After-Sales · Service</p>
+          <ul class="tl-bullets" data-de>
+            <li>Technische Service- und After-Sales-Prozesse in der Verteidigungsindustrie</li>
+            <li>Bearbeitung von Kundenanfragen und technischen Supportfällen</li>
+          </ul>
+          <ul class="tl-bullets" data-en>
+            <li>Technical service and after-sales processes in the defence industry</li>
+            <li>Handling of customer inquiries and technical support cases</li>
+          </ul>
+          <button class="expand-btn" onclick="toggleCtx(this)">
+            <span class="icon">+</span>
+            <span data-de>Kontext</span>
+            <span data-en>Context</span>
+          </button>
+          <div class="context-box" data-de>
+            <h5>Über Otokar</h5>
+            <p>Türkischer Hersteller von gepanzerten Fahrzeugen, Panzern und Nutzfahrzeugen (Koç-Gruppe). Exportiert in über 55 Länder – erster Berührungspunkt mit der Verteidigungsindustrie und ihren spezifischen Qualitätsanforderungen.</p>
+          </div>
+          <div class="context-box" data-en>
+            <h5>About Otokar</h5>
+            <p>Turkish manufacturer of armored vehicles, tanks, and commercial vehicles (Koç Group). Exports to over 55 countries – first exposure to the defence industry and its specific quality requirements.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── BILDUNG ── -->
+  <div class="panel" id="panel-bildung">
+    <div data-de>
+      <p class="panel-title">Akademischer Werdegang</p>
+      <p class="panel-intro">Ingenieurwissenschaftlicher Hintergrund, ergänzt durch ein Managementstudium und gezielte Sprachausbildung.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">Education</p>
+      <p class="panel-intro">Engineering background, complemented by a management degree and targeted language training.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">10.2023 – 05.2025</div>
+          <div class="tl-co">BSBI / Uninettuno</div>
+          <div class="tl-loc">Berlin, DE</div>
+        </div>
+        <div class="tl-right">
+          <p class="tl-role">M.Sc. Engineering Management</p>
+          <p data-de style="font-size:0.88rem;color:#4a4540;margin-bottom:0.5rem">Berlin School of Business and Innovation (in Kooperation mit Uninettuno)</p>
+          <p data-en style="font-size:0.88rem;color:#4a4540;margin-bottom:0.5rem">Berlin School of Business and Innovation (in cooperation with Uninettuno)</p>
+          <button class="expand-btn" onclick="toggleCtx(this)">
+            <span class="icon">+</span>
+            <span data-de>Details</span>
+            <span data-en>Details</span>
+          </button>
+          <div class="context-box" data-de>
+            <h5>Schwerpunkte</h5>
+            <p>Engineering Management verbindet technisches Ingenieurwissen mit Managementkompetenz: Projektmanagement, Operations, strategische Planung, technische Entscheidungsprozesse in internationalen Organisationen. Idealergebnisse ergänzt das Maschinenbau-Grundstudium um unternehmerische und koordinative Fähigkeiten.</p>
+          </div>
+          <div class="context-box" data-en>
+            <h5>Focus Areas</h5>
+            <p>Engineering Management bridges technical engineering knowledge with management competencies: project management, operations, strategic planning, and technical decision-making in international organizations. Complements the mechanical engineering foundation with entrepreneurial and coordination skills.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">10.2012 – 06.2018</div>
+          <div class="tl-co" data-de>TU Istanbul</div>
+          <div class="tl-co" data-en>Istanbul Tech. Univ.</div>
+          <div class="tl-loc">Istanbul, TR</div>
+        </div>
+        <div class="tl-right">
+          <p class="tl-role" data-de>B.Sc. Maschinenbau</p>
+          <p class="tl-role" data-en>B.Sc. Mechanical Engineering</p>
+          <p data-de style="font-size:0.88rem;color:#4a4540;margin-bottom:0.5rem">Technische Universität Istanbul – eine der renommiertesten technischen Universitäten der Türkei</p>
+          <p data-en style="font-size:0.88rem;color:#4a4540;margin-bottom:0.5rem">Istanbul Technical University – one of Turkey's most prestigious engineering universities</p>
+          <button class="expand-btn" onclick="toggleCtx(this)">
+            <span class="icon">+</span>
+            <span data-de>Details</span>
+            <span data-en>Details</span>
+          </button>
+          <div class="context-box" data-de>
+            <h5>Über die ITÜ</h5>
+            <p>Die Technische Universität Istanbul (İTÜ) zählt zu den ältesten und angesehensten technischen Hochschulen der Türkei (gegr. 1773) und rangiert regelmäßig unter den Top-500 Universitäten weltweit. Das Maschinenbau-Programm umfasst Thermo- und Fluiddynamik, Konstruktionslehre, Fertigungstechnik und Regelungstechnik.</p>
+            <h5>Auszeichnung</h5>
+            <p>BIM Team Competition 2018 – Bestes Projekt (Revit · HLK-Fachplanung): interdisziplinäres Bauprojekt mit Building Information Modeling, ausgezeichnet als bestes Team der Veranstaltung.</p>
+          </div>
+          <div class="context-box" data-en>
+            <h5>About ITU</h5>
+            <p>Istanbul Technical University (İTÜ) is one of Turkey's oldest and most prestigious engineering universities (founded 1773), consistently ranked among the global top 500. The Mechanical Engineering program covers thermodynamics, fluid mechanics, machine design, manufacturing, and control systems.</p>
+            <h5>Achievement</h5>
+            <p>BIM Team Competition 2018 – Best Project (Revit · HVAC Planning): interdisciplinary construction project using Building Information Modeling, awarded best team of the competition.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-year">2018 – 2026</div>
+          <div class="tl-co" data-de>Sprachausbildung</div>
+          <div class="tl-co" data-en>Language Training</div>
+        </div>
+        <div class="tl-right">
+          <p class="tl-role" data-de>Intensivkurse Englisch · Deutsch</p>
+          <p class="tl-role" data-en>Intensive English · German Courses</p>
+          <ul class="tl-bullets" data-de>
+            <li>Englisch B1 → C1 · Oxford International Brighton · 09.2018 – 03.2019</li>
+            <li>Deutsch A2 → B2 · CASA Internationale Sprachschule Bremen · 10.2024 – 07.2025</li>
+            <li>Deutsch Intensiv C1 · Sprachschule Aktiv Bremen · 03.2026 – 05.2026</li>
+            <li>Telc Deutsch C1 · Prüfung 28.05.2026</li>
+          </ul>
+          <ul class="tl-bullets" data-en>
+            <li>English B1 → C1 · Oxford International Brighton · 09.2018 – 03.2019</li>
+            <li>German A2 → B2 · CASA International Language School Bremen · 10.2024 – 07.2025</li>
+            <li>German Intensive C1 · Sprachschule Aktiv Bremen · 03.2026 – 05.2026</li>
+            <li>Telc German C1 · Exam 28.05.2026</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KENNTNISSE ── -->
+  <div class="panel" id="panel-kenntnisse">
+    <div data-de>
+      <p class="panel-title">Kenntnisse · Kompetenzen</p>
+      <p class="panel-intro">Technische Fachkenntnisse, Methoden und Tools aus über vier Jahren in der industriellen Produktentwicklung.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">Skills · Competencies</p>
+      <p class="panel-intro">Technical expertise, methods and tools from over four years in industrial product development.</p>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="sk-icon">📋</div>
+        <p class="sk-title" data-de>Projektkoordination</p>
+        <p class="sk-title" data-en>Project Coordination</p>
+        <div class="sk-tags">
+          <span class="sk-tag" data-de>Terminplanung</span>
+          <span class="sk-tag" data-en>Scheduling</span>
+          <span class="sk-tag" data-de>Meilensteinverfolgung</span>
+          <span class="sk-tag" data-en>Milestone tracking</span>
+          <span class="sk-tag" data-de>Arbeitspakete</span>
+          <span class="sk-tag" data-en>Work packages</span>
+          <span class="sk-tag" data-de>Stakeholder-Abstimmung</span>
+          <span class="sk-tag" data-en>Stakeholder alignment</span>
+          <span class="sk-tag" data-de>Gate Reviews</span>
+          <span class="sk-tag" data-en>Gate Reviews</span>
+          <span class="sk-tag" data-de>Technische Änderungen</span>
+          <span class="sk-tag" data-en>Technical changes</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-icon">🔬</div>
+        <p class="sk-title" data-de>Test · Qualität</p>
+        <p class="sk-title" data-en>Testing · Quality</p>
+        <div class="sk-tags">
+          <span class="sk-tag">V&amp;V Testing</span>
+          <span class="sk-tag">Design FMEA</span>
+          <span class="sk-tag" data-de>Performance-Tests</span>
+          <span class="sk-tag" data-en>Performance testing</span>
+          <span class="sk-tag" data-de>Sicherheitstests</span>
+          <span class="sk-tag" data-en>Safety testing</span>
+          <span class="sk-tag" data-de>Geräuschtests</span>
+          <span class="sk-tag" data-en>Noise testing</span>
+          <span class="sk-tag" data-de>Zuverlässigkeitstests</span>
+          <span class="sk-tag" data-en>Reliability testing</span>
+          <span class="sk-tag" data-de>Maßnahmentracking</span>
+          <span class="sk-tag" data-en>Action tracking</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-icon">⚙️</div>
+        <p class="sk-title" data-de>Tools · Systeme</p>
+        <p class="sk-title" data-en>Tools · Systems</p>
+        <div class="sk-tags">
+          <span class="sk-tag">Teamcenter (PLM/PDM)</span>
+          <span class="sk-tag">Solid Edge 2D/3D</span>
+          <span class="sk-tag">EBOM</span>
+          <span class="sk-tag" data-de>Technische Dokumentation</span>
+          <span class="sk-tag" data-en>Technical documentation</span>
+          <span class="sk-tag" data-de>Piping Stress Analysis</span>
+          <span class="sk-tag" data-en>Piping Stress Analysis</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-icon">🌐</div>
+        <p class="sk-title" data-de>Arbeitsweise</p>
+        <p class="sk-title" data-en>Working Style</p>
+        <div class="sk-tags">
+          <span class="sk-tag" data-de>Internationale Teams</span>
+          <span class="sk-tag" data-en>International teams</span>
+          <span class="sk-tag" data-de>Eigenverantwortlich</span>
+          <span class="sk-tag" data-en>Self-directed</span>
+          <span class="sk-tag" data-de>Analytisch</span>
+          <span class="sk-tag" data-en>Analytical</span>
+          <span class="sk-tag" data-de>Kommunikationsstark</span>
+          <span class="sk-tag" data-en>Strong communicator</span>
+          <span class="sk-tag" data-de>Strukturiert</span>
+          <span class="sk-tag" data-en>Structured</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-icon">🏭</div>
+        <p class="sk-title" data-de>Branchenwissen</p>
+        <p class="sk-title" data-en>Industry Knowledge</p>
+        <div class="sk-tags">
+          <span class="sk-tag">HVAC / Wärmepumpen</span>
+          <span class="sk-tag" data-de>Lean Management</span>
+          <span class="sk-tag" data-en>Lean Management</span>
+          <span class="sk-tag">Toyota Production System</span>
+          <span class="sk-tag" data-de>Verteidigung · Nutzfahrzeuge</span>
+          <span class="sk-tag" data-en>Defence · Commercial Vehicles</span>
+          <span class="sk-tag">BIM / Revit</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-icon">🎓</div>
+        <p class="sk-title" data-de>Zertifikate</p>
+        <p class="sk-title" data-en>Certificates</p>
+        <div class="sk-tags">
+          <span class="sk-tag">Telc Deutsch C1</span>
+          <span class="sk-tag">IELTS 7.0 (C1)</span>
+          <span class="sk-tag">Duolingo 125 (C1)</span>
+          <span class="sk-tag" data-de>EDC Piping Stress (Daikin Europe)</span>
+          <span class="sk-tag" data-en>EDC Piping Stress (Daikin Europe)</span>
+          <span class="sk-tag" data-de>BIM Bestes Projekt</span>
+          <span class="sk-tag" data-en>BIM Best Project Award</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANSCHREIBEN ── -->
+  <div class="panel" id="panel-anschreiben">
+    <div data-de>
+      <p class="panel-title">Anschreiben</p>
+      <p class="panel-intro">Allgemeines Muster – für eine konkrete Bewerbung den zweiten Absatz auf die jeweilige Stelle anpassen.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">Cover Letter</p>
+      <p class="panel-intro">General template – for a specific application, tailor the second paragraph to the respective position.</p>
+    </div>
+
+    <div class="cl-wrapper">
+      <div class="cl-selector">
+        <button class="cl-sel-btn active" id="cl-btn-de" onclick="switchCL('de')">Deutsch</button>
+        <button class="cl-sel-btn" id="cl-btn-en" onclick="switchCL('en')">English</button>
+      </div>
+
+      <div class="cl-doc active" id="cldoc-de">
+        <div class="cl-doc-inner">
+          <p>Sehr geehrte Damen und Herren,</p>
+          <p>
+            ich bewerbe mich auf die ausgeschriebene Stelle, da ich überzeugt bin, dass mein
+            ingenieurwissenschaftlicher Hintergrund und meine Erfahrung in der technischen
+            Projektkoordination sehr gut zu Ihren Anforderungen passen.
+          </p>
+          <p>
+            In meiner mehr als vierjährigen Tätigkeit als R&amp;D Engineer bei Daikin Turkey habe ich
+            Entwicklungsprojekte von der Anforderungsdefinition bis zur Serienreife vollständig begleitet.
+            Dazu gehörten die Erstellung und Nachverfolgung von Terminplänen, die Planung und Auswertung
+            von Verifizierungs- und Validierungstests sowie die technische Koordination zwischen
+            Entwicklung, Produktion und Qualität. Technische Dokumentation, Maßnahmentracking und
+            die Pflege von Produktdaten in Teamcenter waren fester Bestandteil meiner täglichen Arbeit.
+          </p>
+          <p>
+            Mein Interesse gilt insbesondere technisch anspruchsvollen Branchen wie der Luft- und
+            Raumfahrt oder der Verteidigungsindustrie – Bereichen, in denen höchste Qualitäts- und
+            Sicherheitsstandards sowie strukturierte Prozesse den Kern der Arbeit ausmachen.
+            Dafür bringe ich sowohl das technische Fundament als auch die koordinative Erfahrung mit.
+          </p>
+          <p>
+            Ich bin in Bremen ansässig und stehe einer Tätigkeit an anderen deutschen Standorten
+            offen gegenüber. Mit verhandlungssicherem Deutsch und Englisch (jeweils C1) bin ich
+            in internationalen Teams von Anfang an voll einsatzbereit.
+          </p>
+          <p>
+            Ich freue mich über die Möglichkeit, mich persönlich vorzustellen, und stehe für ein
+            Gespräch jederzeit zur Verfügung.
+          </p>
+          <p>Mit freundlichen Grüßen,<br><strong>Burak Yaman</strong><br>
+          <span style="font-size:0.82rem;color:var(--stone3)">+49 152 59909179 &nbsp;·&nbsp; burak.yaman1994@gmail.com</span></p>
+        </div>
+        <div class="cl-hint">Tipp: Den zweiten Absatz auf die konkrete Stellenausschreibung und das Unternehmen anpassen – z. B. Bezug auf das Produkt, die Branche oder spezifische Methoden nehmen.</div>
+      </div>
+
+      <div class="cl-doc" id="cldoc-en">
+        <div class="cl-doc-inner">
+          <p>Dear Hiring Team,</p>
+          <p>
+            I am writing to express my interest in this position, as I believe my engineering
+            background and experience in technical project coordination align well with your requirements.
+          </p>
+          <p>
+            During more than four years as an R&amp;D Engineer at Daikin Turkey, I guided development
+            projects from requirements definition through series release. This included creating and
+            tracking project schedules, planning and evaluating verification and validation tests,
+            and coordinating technical alignment between development, production, and quality teams.
+            Technical documentation, action tracking, and maintaining product data in Teamcenter
+            were a consistent part of my daily work.
+          </p>
+          <p>
+            I am particularly drawn to technically demanding industries such as aerospace and defence –
+            fields where the highest quality and safety standards, as well as structured processes,
+            are at the core of the work. I bring both the technical foundation and the coordination
+            experience to contribute effectively from day one.
+          </p>
+          <p>
+            I am based in Bremen and open to roles at other locations across Germany.
+            With proficient German and English (both C1), I am fully operational
+            in international teams immediately.
+          </p>
+          <p>
+            I would welcome the opportunity to introduce myself and discuss the position further.
+          </p>
+          <p>Kind regards,<br><strong>Burak Yaman</strong><br>
+          <span style="font-size:0.82rem;color:var(--stone3)">+49 152 59909179 &nbsp;·&nbsp; burak.yaman1994@gmail.com</span></p>
+        </div>
+        <div class="cl-hint">Tip: Tailor the second paragraph to the specific job posting and company – e.g. reference the product, industry, or specific methods mentioned in the listing.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ── REFERENZEN ── -->
+  <div class="panel" id="panel-referenzen">
+    <div data-de>
+      <p class="panel-title">Referenzen</p>
+      <p class="panel-intro">Drei persönliche Empfehlungsschreiben von direkten Vorgesetzten und Kollegen bei Daikin Turkey · Kopien der Originalschreiben auf Anfrage.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">References</p>
+      <p class="panel-intro">Three personal letters of recommendation from direct supervisors and colleagues at Daikin Turkey · Copies of original letters available on request.</p>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:1.5rem; max-width:780px;">
+
+      <!-- Kurasawa -->
+      <div style="border:1px solid var(--stone); background:#fff; padding:2rem; border-radius:2px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid var(--stone);">
+          <div>
+            <p style="font-family:var(--serif); font-size:1.15rem; font-weight:400; color:var(--ink); margin-bottom:0.15rem;">Mitsutoshi KURASAWA</p>
+            <p style="font-size:0.82rem; color:var(--walnut); letter-spacing:0.03em;" data-de>R&D Cooling Co. Department Manager · Daikin Turkey</p>
+            <p style="font-size:0.82rem; color:var(--walnut); letter-spacing:0.03em;" data-en>R&D Cooling Co. Department Manager · Daikin Turkey</p>
+            <a href="mailto:m.kurasawa@daikin.com.tr" style="font-size:0.8rem; color:var(--stone3); text-decoration:none; font-family:var(--sans);">m.kurasawa@daikin.com.tr</a>
+          </div>
+          <div style="font-family:var(--sans); font-size:10px; letter-spacing:0.12em; color:var(--stone2); text-align:right;">
+            <span style="display:block;" data-de>Datum: 02.10.2023</span>
+            <span style="display:block;" data-en>Date: 02.10.2023</span>
+            <span style="display:inline-flex; align-items:center; gap:0.3rem; margin-top:0.5rem; padding:0.25rem 0.6rem; background:#e8f0f8; border:1px solid #b8cce4; color:#1b2d45; border-radius:2px; font-size:10px;">✓ <span data-de>Schriftlich bestätigt</span><span data-en>Written confirmation</span></span>
+          </div>
+        </div>
+        <div style="font-size:0.88rem; color:#4a4540; line-height:1.85;">
+          <p data-de style="margin-bottom:0.75rem; font-style:italic; color:var(--stone3); font-size:0.82rem;">Auszüge aus dem Empfehlungsschreiben:</p>
+          <p data-en style="margin-bottom:0.75rem; font-style:italic; color:var(--stone3); font-size:0.82rem;">Excerpts from the letter of recommendation:</p>
+          <p data-de style="margin-bottom:0.6rem;">"Sein technisches Denkvermögen übertrifft das anderer Ingenieure mit vergleichbarer Erfahrung erheblich. In FY2022 war er als Projektleiter für fünf Entwicklungsthemen verantwortlich – alle wurden planmäßig abgeschlossen."</p>
+          <p data-en style="margin-bottom:0.6rem;">"His sense of technical thinking is far superior to that of other engineers with comparable years of experience. In FY2022, as project leader, he was responsible for the execution of five development themes – all of which were completed as planned."</p>
+          <p data-de>"In May 2021 – obwohl er noch keine zwei Jahre Erfahrung hatte – übertrug ich ihm die Verantwortung als Projektleiter, weil ich davon überzeugt war, dass er das Potenzial dazu hat. Hätte er in meiner Gruppe weitergemacht, hätte ich ihn im April zur Beförderung zum Supervisor vorgeschlagen."</p>
+          <p data-en>"In May 2021 – even though his experience had not yet reached 2 years – I asked him to take on the responsibilities of Project Leader because I believed he had the potential. If he had remained in my group, I intended to promote him to Supervisor next April."</p>
+        </div>
+      </div>
+
+      <!-- Akannaç -->
+      <div style="border:1px solid var(--stone); background:#fff; padding:2rem; border-radius:2px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid var(--stone);">
+          <div>
+            <p style="font-family:var(--serif); font-size:1.15rem; font-weight:400; color:var(--ink); margin-bottom:0.15rem;">Sinem Vildan AKANNA&#199;</p>
+            <p style="font-size:0.82rem; color:var(--walnut); letter-spacing:0.03em;" data-de>Cooling R&D Section Manager · Daikin Turkey</p>
+            <p style="font-size:0.82rem; color:var(--walnut); letter-spacing:0.03em;" data-en>Cooling R&D Section Manager · Daikin Turkey</p>
+            <a href="mailto:s.akannac@daikin.com.tr" style="font-size:0.8rem; color:var(--stone3); text-decoration:none; font-family:var(--sans);">s.akannac@daikin.com.tr</a>
+          </div>
+          <div style="font-family:var(--sans); font-size:10px; letter-spacing:0.12em; color:var(--stone2); text-align:right;">
+            <span style="display:block;" data-de>Datum: 28.08.2023</span>
+            <span style="display:block;" data-en>Date: 28.08.2023</span>
+            <span style="display:inline-flex; align-items:center; gap:0.3rem; margin-top:0.5rem; padding:0.25rem 0.6rem; background:#e8f0f8; border:1px solid #b8cce4; color:#1b2d45; border-radius:2px; font-size:10px;">✓ <span data-de>Schriftlich bestätigt</span><span data-en>Written confirmation</span></span>
+          </div>
+        </div>
+        <div style="font-size:0.88rem; color:#4a4540; line-height:1.85;">
+          <p data-de style="margin-bottom:0.75rem; font-style:italic; color:var(--stone3); font-size:0.82rem;">Auszüge aus dem Empfehlungsschreiben:</p>
+          <p data-en style="margin-bottom:0.75rem; font-style:italic; color:var(--stone3); font-size:0.82rem;">Excerpts from the letter of recommendation:</p>
+          <p data-de style="margin-bottom:0.6rem;">"Burak Yamans Fähigkeit, eine Strategie zu planen und deren präzise sowie zügige Umsetzung sicherzustellen, hat maßgeblich zu den jüngsten Erfolgen unserer Abteilung beigetragen."</p>
+          <p data-en style="margin-bottom:0.6rem;">"Burak's ability to plan a strategy and make sure that it's implemented accurately and quickly has contributed immensely to the recent success in our department."</p>
+          <p data-de>"Er hat seine Aufgaben stets mit sehr guter Qualität und im gesetzten Zeitrahmen abgeschlossen. Sein selbstloser Ansatz, gepaart mit seinem kollaborativen Mindset und seinen effektiven Kommunikationsfähigkeiten, machte ihn zu einem der besten Teamplayer unserer Organisation."</p>
+          <p data-en>"He always managed to finish his responsibilities with very good quality and timing. This selfless approach, coupled with his collaborative mindset and effective communication skills, made him one of the finest team players in our organization."</p>
+        </div>
+      </div>
+
+      <!-- Willems -->
+      <div style="border:1px solid var(--stone); background:#fff; padding:2rem; border-radius:2px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid var(--stone);">
+          <div>
+            <p style="font-family:var(--serif); font-size:1.15rem; font-weight:400; color:var(--ink); margin-bottom:0.15rem;">Francis WILLEMS</p>
+            <p style="font-size:0.82rem; color:var(--walnut); letter-spacing:0.03em;" data-de>Quality Manager · Daikin Manufacturing Poland Sp. z o.o.</p>
+            <p style="font-size:0.82rem; color:var(--walnut); letter-spacing:0.03em;" data-en>Quality Manager · Daikin Manufacturing Poland Sp. z o.o.</p>
+            <a href="mailto:willems.f@daikineurope.com" style="font-size:0.8rem; color:var(--stone3); text-decoration:none; font-family:var(--sans);">willems.f@daikineurope.com</a>
+          </div>
+          <div style="font-family:var(--sans); font-size:10px; letter-spacing:0.12em; color:var(--stone2); text-align:right;">
+            <span style="display:inline-flex; align-items:center; gap:0.3rem; margin-top:0.5rem; padding:0.25rem 0.6rem; background:#fef3e2; border:1px solid #f0d090; color:#7a5010; border-radius:2px; font-size:10px;"><span data-de>Auf Anfrage verfügbar</span><span data-en>Available on request</span></span>
+          </div>
+        </div>
+        <div style="font-size:0.88rem; color:#4a4540; line-height:1.85;">
+          <p data-de>Francis Willems arbeitete als Quality Manager im europäischen Daikin-Verbund und steht als Referenz für die Qualitäts- und Compliance-Arbeit im internationalen Kontext zur Verfügung. Kontaktaufnahme auf Anfrage.</p>
+          <p data-en>Francis Willems worked as Quality Manager within the Daikin European network and is available as a reference for quality and compliance work in an international context. Contact available upon request.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ── ARBEITSBEISPIELE ── -->
+  <div class="panel" id="panel-vorlagen">
+    <div data-de>
+      <p class="panel-title">Arbeitsbeispiele</p>
+      <p class="panel-intro">Selbst erstellte Projektmanagement-Dokumente – als Nachweis meiner Kenntnisse in technischer Planung, Qualitätsmanagement und Risikoanalyse. Alle Formate öffnen direkt im Browser.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">Work Samples</p>
+      <p class="panel-intro">Self-created project management documents – demonstrating my expertise in technical planning, quality management, and risk analysis. All formats open directly in the browser.</p>
+    </div>
+
+    <!-- SUB-TABS -->
+    <div style="display:flex; gap:0; border-bottom:2px solid var(--stone); margin-bottom:2rem; flex-wrap:wrap;">
+      <button onclick="switchSub('pm')"    id="sub-pm"    class="sub-tab active-sub" data-de>Projektplanung</button>
+      <button onclick="switchSub('pm')"    id="sub-pm-en" class="sub-tab active-sub" data-en>Project Planning</button>
+      <button onclick="switchSub('qual')"  id="sub-qual"  class="sub-tab" data-de>Qualität / FMEA</button>
+      <button onclick="switchSub('qual')"  id="sub-qual-en" class="sub-tab" data-en>Quality / FMEA</button>
+      <button onclick="switchSub('risk')"  id="sub-risk"  class="sub-tab" data-de>Risikoanalyse</button>
+      <button onclick="switchSub('risk')"  id="sub-risk-en" class="sub-tab" data-en>Risk Analysis</button>
+      <button onclick="switchSub('excel')" id="sub-excel" class="sub-tab" data-de>Excel-Paket</button>
+      <button onclick="switchSub('excel')" id="sub-excel-en" class="sub-tab" data-en>Excel Package</button>
+    </div>
+
+    <!-- PM sub-panel -->
+    <div id="sub-panel-pm" class="sub-panel">
+      <div style="max-width:700px;">
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-de>Master Schedule</p>
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-en>Master Schedule</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-de>Gantt-Plan · 52 Wochen · 9 Workstreams · EVT / DVT / PVT → Serienstart</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-en>Gantt Chart · 52 Weeks · 9 Workstreams · EVT / DVT / PVT → SOP</p>
+        <p style="font-size:0.88rem;color:#4a4540;line-height:1.8;margin-bottom:1.5rem;" data-de>Vollständiger Jahresplan für ein Hardware-Produkt mit Strukturmechanik, PCB und Software. Vier Design Reviews (DR1/DR2/DR3/DRF) mit hinterlegten Checklisten. Symbole: ◆ Gate · ▲ Design Review · ▼ Kostenziel · ◇ Probeproduktion · ★ Serienstart. Hover auf Symbol → Checkliste öffnet sich.</p>
+        <p style="font-size:0.88rem;color:#4a4540;line-height:1.8;margin-bottom:1.5rem;" data-en>Full-year plan for a hardware product with structural mechanics, PCB, and software. Four design reviews (DR1/DR2/DR3/DRF) with embedded checklists. Symbols: ◆ Gate · ▲ Design Review · ▼ Cost gate · ◇ Trial run · ★ SOP. Hover over symbol → checklist appears.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;">
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">DR1 / DR2 / DR3 / DRF</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">EVT → DVT → PVT</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">Interaktiv · Hover-Tooltips</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">HTML · Browser</span>
+        </div>
+        <a href="master_schedule.html" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);border:1.5px solid var(--navy);padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='var(--navy)';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='var(--navy)'" data-de>Master Schedule öffnen ↗</a>
+        <a href="master_schedule.html" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);border:1.5px solid var(--navy);padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='var(--navy)';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='var(--navy)'" data-en>Open Master Schedule ↗</a>
+      </div>
+    </div>
+
+    <!-- QUAL sub-panel -->
+    <div id="sub-panel-qual" class="sub-panel" style="display:none;">
+      <div style="max-width:700px;">
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-de>Design FMEA (DFMEA)</p>
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-en>Design FMEA (DFMEA)</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-de>AIAG/VDA 2019 · S × O × D → RPN · 8 reale Fehlerszenarien</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-en>AIAG/VDA 2019 · S × O × D → RPN · 8 real failure scenarios</p>
+        <p style="font-size:0.88rem;color:#4a4540;line-height:1.8;margin-bottom:1.5rem;" data-de>Vollständige DFMEA nach AIAG/VDA 2019 im Excel-Format. Abgedeckte Bereiche: PCB-Spannungsversorgung, EMV-Design, Mechanik/Dichtung, Firmware (Stack-Overflow, OTA-Update), Sicherheit. Alle RPN-Werte farbkodiert. Maßnahmen mit Verantwortlichem und Status.</p>
+        <p style="font-size:0.88rem;color:#4a4540;line-height:1.8;margin-bottom:1.5rem;" data-en>Complete DFMEA per AIAG/VDA 2019 in Excel format. Areas covered: PCB power supply, EMC design, mechanical/sealing, firmware (stack overflow, OTA update), safety. All RPN values color-coded. Actions with owner and status.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;">
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">AIAG/VDA 2019</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">S · O · D · RPN</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">Excel .xlsx</span>
+        </div>
+        <a href="project_tools.xlsx" download style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--walnut);border:1.5px solid var(--walnut);padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='var(--walnut)';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='var(--walnut)'" data-de>Excel herunterladen ↓</a>
+        <a href="project_tools.xlsx" download style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--walnut);border:1.5px solid var(--walnut);padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='var(--walnut)';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='var(--walnut)'" data-en>Download Excel ↓</a>
+      </div>
+    </div>
+
+    <!-- RISK sub-panel -->
+    <div id="sub-panel-risk" class="sub-panel" style="display:none;">
+      <div style="max-width:700px;">
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-de>Fault Tree Analysis (FTA)</p>
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-en>Fault Tree Analysis (FTA)</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-de>Top-Down · AND/OR-Gates · 4 Ebenen · Interaktives Baumdiagramm</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-en>Top-Down · AND/OR Gates · 4 Levels · Interactive Tree Diagram</p>
+        <p style="font-size:0.88rem;color:#4a4540;line-height:1.8;margin-bottom:1.5rem;" data-de>Interaktives FTA-Baumdiagramm mit visueller Hierarchie und Hover-Details. Top-Event: Systemausfall. Vier Ursachenketten: Spannungsversorgung, Firmware/SW, Mechanik, Kommunikation. Basic Events mit Wahrscheinlichkeiten und Präventivmaßnahmen.</p>
+        <p style="font-size:0.88rem;color:#4a4540;line-height:1.8;margin-bottom:1.5rem;" data-en>Interactive FTA tree diagram with visual hierarchy and hover details. Top event: system failure. Four causal chains: power supply, firmware/SW, mechanics, communication. Basic events with probabilities and preventive measures.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;">
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">Visuelles Baumdiagramm</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">AND / OR Gates</span>
+          <span style="font-size:10px;padding:0.25rem 0.65rem;background:var(--ivory);border:1px solid var(--stone);color:var(--stone3);border-radius:2px;">HTML · Interaktiv</span>
+        </div>
+        <a href="fault_tree.html" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#4a2a6e;border:1.5px solid #4a2a6e;padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='#4a2a6e';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='#4a2a6e'" data-de>Fault Tree öffnen ↗</a>
+        <a href="fault_tree.html" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#4a2a6e;border:1.5px solid #4a2a6e;padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='#4a2a6e';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='#4a2a6e'" data-en>Open Fault Tree ↗</a>
+      </div>
+    </div>
+
+    <!-- EXCEL sub-panel -->
+    <div id="sub-panel-excel" class="sub-panel" style="display:none;">
+      <div style="max-width:700px;">
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-de>Excel-Komplettpaket</p>
+        <p style="font-family:var(--serif);font-size:1.3rem;font-weight:400;margin-bottom:0.5rem;" data-en>Complete Excel Package</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-de>4 Sheets: Gantt · Projekt-Tracking · Design FMEA · FTA tabellarisch</p>
+        <p style="font-size:0.82rem;color:var(--stone3);margin-bottom:1.25rem;" data-en>4 Sheets: Gantt · Project Tracking · Design FMEA · FTA tabular</p>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem;">
+          <div style="display:flex;gap:0.75rem;align-items:baseline;">
+            <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone3);min-width:120px;">Sheet 1</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-de>Master Schedule (Gantt, 52 Wochen, farbkodiert)</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-en>Master Schedule (Gantt, 52 weeks, color-coded)</span>
+          </div>
+          <div style="display:flex;gap:0.75rem;align-items:baseline;">
+            <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone3);min-width:120px;">Sheet 2</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-de>Projekt-Tracking — Action Items, Status, Eskalation, Owner</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-en>Project Tracking — action items, status, escalation, owner</span>
+          </div>
+          <div style="display:flex;gap:0.75rem;align-items:baseline;">
+            <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone3);min-width:120px;">Sheet 3</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-de>Design FMEA (AIAG/VDA 2019) — S/O/D, RPN, Maßnahmen</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-en>Design FMEA (AIAG/VDA 2019) — S/O/D, RPN, actions</span>
+          </div>
+          <div style="display:flex;gap:0.75rem;align-items:baseline;">
+            <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone3);min-width:120px;">Sheet 4</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-de>Fault Tree Analysis — tabellarisch, AND/OR Gates, 4 Ebenen</span>
+            <span style="font-size:0.88rem;color:#4a4540;" data-en>Fault Tree Analysis — tabular, AND/OR gates, 4 levels</span>
+          </div>
+        </div>
+        <a href="project_tools.xlsx" download style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#2e5a1e;border:1.5px solid #2e5a1e;padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='#2e5a1e';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='#2e5a1e'" data-de>Excel herunterladen ↓</a>
+        <a href="project_tools.xlsx" download style="display:inline-flex;align-items:center;gap:0.5rem;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#2e5a1e;border:1.5px solid #2e5a1e;padding:0.6rem 1.2rem;border-radius:2px;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='#2e5a1e';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='#2e5a1e'" data-en>Download Excel ↓</a>
+      </div>
+    </div>
+
+    <div style="margin-top:2.5rem;padding:1.1rem 1.4rem;background:var(--stone);border-left:3px solid var(--stone2);max-width:660px;">
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.75;" data-de>Diese Dokumente wurden selbstständig erstellt, um meine Kenntnisse in technischer Projektplanung, Qualitätsmanagement und Risikoanalyse zu demonstrieren. Die Strukturen basieren auf Methoden aus meiner Praxis bei Daikin sowie international anerkannten Standards (AIAG/VDA, IEC, ISO).</p>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.75;" data-en>These documents were independently created to demonstrate my knowledge in technical project planning, quality management, and risk analysis. The structures are based on methods from my practice at Daikin and internationally recognized standards (AIAG/VDA, IEC, ISO).</p>
+    </div>
+  </div>
+
+
+
+  <!-- ── DOKUMENTE ── -->
+  <div class="panel" id="panel-dokumente">
+    <div data-de>
+      <p class="panel-title">Dokumente</p>
+      <p class="panel-intro">Alle Arbeitsbeispiele direkt im Browser — kein Download nötig. Tabs wechseln zwischen den Dokumenten.</p>
+    </div>
+    <div data-en>
+      <p class="panel-title">Documents</p>
+      <p class="panel-intro">All work samples directly in the browser — no download required. Switch between documents using the tabs.</p>
+    </div>
+
+    <!-- doc tabs -->
+    <div class="doc-viewer-tabs">
+      <button class="dv-tab dv-active" onclick="switchDoc('ms')" id="dvt-ms">
+        <span class="dv-icon" style="background:var(--navy);"></span>
+        <span data-de>Master Schedule</span><span data-en>Master Schedule</span>
+      </button>
+      <button class="dv-tab" onclick="switchDoc('ft')" id="dvt-ft">
+        <span class="dv-icon" style="background:var(--walnut);"></span>
+        <span data-de>Fault Tree Analysis</span><span data-en>Fault Tree Analysis</span>
+      </button>
+      <button class="dv-tab" onclick="switchDoc('xl')" id="dvt-xl">
+        <span class="dv-icon" style="background:#2e5a1e;"></span>
+        <span data-de>Excel-Paket (Info)</span><span data-en>Excel Package (Info)</span>
+      </button>
+    </div>
+
+    <!-- Master Schedule iframe -->
+    <div class="iframe-wrap dv-show" id="dv-ms">
+      <div class="iframe-toolbar">
+        <span class="tf-label" data-de>Master Schedule · Gantt · 52 Wochen · DR1/DR2/DR3/DRF · EVT→DVT→PVT→SOP</span>
+        <span class="tf-label" data-en>Master Schedule · Gantt · 52 Weeks · DR1/DR2/DR3/DRF · EVT→DVT→PVT→SOP</span>
+        <div class="tf-actions">
+          <a href="master_schedule.html" target="_blank" class="tf-btn" data-de>Vollbild ↗</a>
+          <a href="master_schedule.html" target="_blank" class="tf-btn" data-en>Full screen ↗</a>
+        </div>
+      </div>
+      <iframe src="master_schedule.html" height="680" title="Master Schedule" loading="lazy"></iframe>
+    </div>
+
+    <!-- Fault Tree iframe -->
+    <div class="iframe-wrap" id="dv-ft">
+      <div class="iframe-toolbar">
+        <span class="tf-label" data-de>Fault Tree Analysis · Top-Down · AND/OR-Gates · 4 Ebenen · Hover für Details</span>
+        <span class="tf-label" data-en>Fault Tree Analysis · Top-Down · AND/OR Gates · 4 Levels · Hover for details</span>
+        <div class="tf-actions">
+          <a href="fault_tree.html" target="_blank" class="tf-btn" data-de>Vollbild ↗</a>
+          <a href="fault_tree.html" target="_blank" class="tf-btn" data-en>Full screen ↗</a>
+        </div>
+      </div>
+      <iframe src="fault_tree.html" height="680" title="Fault Tree Analysis" loading="lazy"></iframe>
+    </div>
+
+    <!-- Excel info panel (can't embed xlsx, show info + download) -->
+    <div class="iframe-wrap" id="dv-xl">
+      <div class="iframe-toolbar">
+        <span class="tf-label" data-de>Excel-Paket · 4 Sheets · DFMEA · Projekt-Tracking · FTA tabellarisch</span>
+        <span class="tf-label" data-en>Excel Package · 4 Sheets · DFMEA · Project Tracking · FTA tabular</span>
+        <div class="tf-actions">
+          <a href="project_tools.xlsx" download class="tf-btn dl" data-de>Herunterladen ↓</a>
+          <a href="project_tools.xlsx" download class="tf-btn dl" data-en>Download ↓</a>
+        </div>
+      </div>
+      <div style="padding:2.5rem 2rem; background:#fff;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; max-width:820px;">
+
+          <div style="padding:1.25rem; border:1px solid var(--stone); border-radius:2px; border-top:3px solid var(--navy);">
+            <p style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone3);margin-bottom:.4rem;" data-de>Sheet 1</p>
+            <p style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone3);margin-bottom:.4rem;" data-en>Sheet 1</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;" data-de>Master Schedule</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;" data-en>Master Schedule</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-de>Gantt-Plan, 52 Wochen, farbkodierte Workstreams, Milestones, Prio-Spalten</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-en>Gantt chart, 52 weeks, color-coded workstreams, milestones, priority columns</p>
+          </div>
+
+          <div style="padding:1.25rem; border:1px solid var(--stone); border-radius:2px; border-top:3px solid var(--walnut);">
+            <p style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone3);margin-bottom:.4rem;">Sheet 2</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;" data-de>Projekt-Tracking</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;" data-en>Project Tracking</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-de>Action Items, Owner, Zieldatum, Status (✓/◑/●/✗), Eskalation, Gate-Verlinkung</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-en>Action items, owner, target date, status (✓/◑/●/✗), escalation, gate linkage</p>
+          </div>
+
+          <div style="padding:1.25rem; border:1px solid var(--stone); border-radius:2px; border-top:3px solid #2e5a1e;">
+            <p style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone3);margin-bottom:.4rem;">Sheet 3</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;">Design FMEA</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-de>AIAG/VDA 2019, Severity/Occurrence/Detection, RPN farbkodiert, Maßnahmen mit Status</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-en>AIAG/VDA 2019, Severity/Occurrence/Detection, RPN color-coded, actions with status</p>
+          </div>
+
+          <div style="padding:1.25rem; border:1px solid var(--stone); border-radius:2px; border-top:3px solid #4a2a6e;">
+            <p style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone3);margin-bottom:.4rem;">Sheet 4</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;" data-de>Fault Tree Analysis</p>
+            <p style="font-size:.95rem;font-weight:500;margin-bottom:.4rem;" data-en>Fault Tree Analysis</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-de>Tabellarische FTA, 4 Ebenen, AND/OR Gates, Wahrscheinlichkeiten, Präventivmaßnahmen</p>
+            <p style="font-size:.82rem;color:#4a4540;" data-en>Tabular FTA, 4 levels, AND/OR gates, probabilities, preventive measures</p>
+          </div>
+
+        </div>
+
+        <div style="margin-top:2rem; padding:1rem 1.25rem; background:var(--stone); border-left:3px solid var(--stone2); max-width:600px;">
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.75;" data-de>Excel-Dateien können im Browser nicht direkt eingebettet werden. Bitte herunterladen und in Microsoft Excel oder LibreOffice Calc öffnen.</p>
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.75;" data-en>Excel files cannot be embedded directly in the browser. Please download and open in Microsoft Excel or LibreOffice Calc.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /panels -->
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p>Burak Yaman &nbsp;·&nbsp; Bremen, Deutschland &nbsp;·&nbsp;
+     <a href="mailto:burak.yaman1994@gmail.com">burak.yaman1994@gmail.com</a>
+     &nbsp;·&nbsp;
+     <a href="https://www.linkedin.com/in/burak-yaman-a0295215b" target="_blank">LinkedIn</a>
+  </p>
+</footer>
+
+<script>
+// ── Language ──
+function setLang(l) {
+  document.body.className = 'lang-' + l;
+  document.getElementById('btn-de').classList.toggle('active', l === 'de');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+}
+
+// ── Tabs ──
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('[data-tab="' + id + '"]').forEach(b => b.classList.add('active'));
+}
+
+// ── Expand context boxes ──
+function toggleCtx(btn) {
+  const parent = btn.parentElement;
+  const allBoxes = parent.querySelectorAll('.context-box');
+  if (!allBoxes.length) return;
+  const isOpen = allBoxes[0].classList.contains('open');
+  allBoxes.forEach(b => { if (isOpen) b.classList.remove('open'); else b.classList.add('open'); });
+  btn.classList.toggle('open', !isOpen);
+}
+
+// ── Cover letter selector ──
+function switchCL(lang) {
+  ['de','en'].forEach(l => {
+    document.getElementById('cldoc-'+l).classList.toggle('active', l === lang);
+    document.getElementById('cl-btn-'+l).classList.toggle('active', l === lang);
+  });
+}
+
+function switchSub(id) {
+  document.querySelectorAll('.sub-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active-sub'));
+  const panel = document.getElementById('sub-panel-' + id);
+  if (panel) panel.style.display = 'block';
+  // activate matching tabs (both DE and EN versions)
+  ['sub-'+id, 'sub-'+id+'-en'].forEach(tid => {
+    const t = document.getElementById(tid);
+    if (t) t.classList.add('active-sub');
+  });
+}
+
+
+function switchDoc(id) {
+  document.querySelectorAll('.iframe-wrap').forEach(p => p.classList.remove('dv-show'));
+  document.querySelectorAll('.dv-tab').forEach(t => t.classList.remove('dv-active'));
+  const panel = document.getElementById('dv-' + id);
+  if (panel) panel.classList.add('dv-show');
+  const tab = document.getElementById('dvt-' + id);
+  if (tab) tab.classList.add('dv-active');
+}
+
+</script>
+</body>
+</html>
